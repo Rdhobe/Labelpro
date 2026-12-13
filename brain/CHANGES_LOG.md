@@ -87,6 +87,10 @@ Owner picked via questions: dark glass premium, left sidebar shell, indigo-slate
 
 Owner ran `git init` at workspace root; `git add .` warned "adding embedded git repository: vevij_stickers" (nested repo from create-next-app). Fixed: verified inner repo held only scaffold initial commit (all implementation uncommitted) → removed `vevij_stickers/.git`, added root `.gitignore` (`node_modules/`, `.next/`, `.env*` except `.env.example`, logs/OS), `git rm --cached -f vevij_stickers`, re-added — **62 files staged** (brain + app incl. `firestore.rules`, `public/example.xlsx`), zero `node_modules`/`.next`/`.env` files staged (verified via `git ls-files` + `git check-ignore`). Not committed yet (awaiting owner). LF→CRLF warnings are harmless autocrlf notices.
 
+## 2026-12-13 (later still) — Initial commit pushed to GitHub (no env files)
+
+Committed staged root repo (61 files) as `b9da3e3` "feat: Vevij Stickers - login, Excel upload, drag template editor, thermal print and private history" and pushed `master` to https://github.com/Rdhobe/vevijstickers.git (new branch, tracking set). **No env files committed** (verified: `git ls-tree HEAD` has zero `.env*` paths; staged-content grep for API-key pattern `AIza` clean). `vevij_stickers/.env.example` (blank keys) was deliberately unstaged at owner's "dont commit env's" instruction and remains untracked on disk. Real `.env`/`.env.local` stay gitignored.
+
 ## Template for future entries
 
 ```

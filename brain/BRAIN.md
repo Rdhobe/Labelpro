@@ -29,7 +29,7 @@ Default size line: `{WIDTH} X {HEIGHT} X {THICKNESS} MM`, repeated per row `QTY`
 | Templates | **Implemented (code)** — drag editor; shared storage in Firestore `settings/templates` (DEC-013: creator-only edit/delete, default immutable/fork-on-edit, localStorage imported once, per-user active selection local); runtime needs Firebase project + rules deploy (P0-2) |
 | Approval | **Removed by design** (DEC-009) — see tombstone [APPROVAL_LOGIC.md](./APPROVAL_LOGIC.md) |
 | Database | **None by design** (DEC-009) — no Firestore; uploads never stored. See [DATABASE.md](./DATABASE.md) |
-| Git | Single repo at workspace root `vevij Stickers/` (2026-12-12: nested `vevij_stickers/.git` removed, root `.gitignore` added, brain+app staged as 62 files; first commit pending by owner) |
+| Git | Single repo at workspace root `vevij Stickers/`, remote `origin` = https://github.com/Rdhobe/vevijstickers.git; first commit `b9da3e3` pushed 2026-12-13 (61 files, **no env files committed** — `.env.example` left untracked on disk per owner instruction) |
 
 Reference project `C:\projects\vevij QR\vevij_qr\` remains useful for login/print patterns only; its approval/Firestore/QR-canvas behaviour is superseded for Stickers (DEC-009/010).
 
