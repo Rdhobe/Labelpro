@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Vevij Stickers: shared templates doc only.
+    // Any signed-in user can read/use all templates and save changes
+    // (creator-only edit/delete + locked default are enforced in app code).
+    match /settings/templates {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['templates', 'version', 'updatedAt'])
+        && request.resource.data.templates is list;
+      allow delete: if false;
+    }
+
+    // Per-user generation history: only the owner can read/write their own records.
+    // Other users cannot see or access this data (path is scoped by their uid).
+    match /users/{userId}/sticker_history/{historyId} {
+      allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+    // All other paths denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
