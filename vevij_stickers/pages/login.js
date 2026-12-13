@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { loginWithEmail, registerWithEmail, auth, isFirebaseConfigured } from "../lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/router";
-import { Mail, Lock, User, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Mail, Lock, Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -58,7 +58,10 @@ export default function LoginPage() {
             <button onClick={() => router.push("/")} style={{ background: "none", border: "none", color: "#818cf8", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, marginBottom: "1rem" }}>
               <ArrowLeft size={20} /> Back to Home
             </button>
-            <div style={{ marginBottom: "1rem" }}>{isRegister ? <User size={48} style={{ color: "#818cf8" }} /> : <Mail size={48} style={{ color: "#818cf8" }} />}</div>
+            <div style={{ marginBottom: "1.1rem" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.png" alt="Vevij Stickers" className="brand-logo" style={{ height: 74, maxWidth: 260 }} />
+            </div>
             <h2 style={{ marginBottom: ".5rem", color: "#f1f5f9" }}>{isRegister ? "Create Account" : "Welcome Back"}</h2>
             <p style={{ color: "#94a3b8" }}>{isRegister ? "Sign up to start generating stickers from your Excel data" : "Sign in to continue to the sticker generator"}</p>
           </div>

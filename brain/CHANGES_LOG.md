@@ -91,6 +91,13 @@ Owner ran `git init` at workspace root; `git add .` warned "adding embedded git 
 
 Committed staged root repo (61 files) as `b9da3e3` "feat: Vevij Stickers - login, Excel upload, drag template editor, thermal print and private history" and pushed `master` to https://github.com/Rdhobe/vevijstickers.git (new branch, tracking set). **No env files committed** (verified: `git ls-tree HEAD` has zero `.env*` paths; staged-content grep for API-key pattern `AIza` clean). `vevij_stickers/.env.example` (blank keys) was deliberately unstaged at owner's "dont commit env's" instruction and remains untracked on disk. Real `.env`/`.env.local` stay gitignored.
 
+## 2026-12-13 (later still) — Logo everywhere, root README, landing redesign
+
+- **Root `README.md`** created for GitHub (logo header, features, Excel format table, setup/Firebase steps, structure, link to brain/). Note this supersedes the earlier "no env files" staging choice only for docs — real `.env` files remain gitignored; `.env.example` stays untracked locally unless owner commits it.
+- **Logo placement:** sidebar brand (`components/AppShell.js` — img replaces lucide badge), landing nav + footer, login header, favicon (`/logo.png` in `_app.js`; loader already used it).
+- **Landing redesigned** (was generic): glass nav, product hero (Excel→sticker copy + floating sample sticker with feature chips), stat strip, 3-step how-it-works, bento features with mini drag-editor mock, CTA/footer. Auth redirect logic unchanged.
+- **Verification:** lint clean, build passes, prod smoke `/` + `/logo.png` HTTP 200 (11,818 bytes; favicon link present in HTML). Not committed/pushed yet (awaiting owner).
+
 ## Template for future entries
 
 ```

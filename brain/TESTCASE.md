@@ -4,6 +4,8 @@
 
 ## 0. Execution Log
 
+- **2026-12-13 logo + landing redesign:** logo placed (sidebar, landing nav/footer, login, favicon, loader already had it); root GitHub README created; landing rebuilt product-specific (hero sticker mock, steps, bento). Lint clean, build passes, smoke `/` + `/logo.png` 200. Owner visual QA pending; changes **not committed yet**.
+
 - **2026-12-13 UI v3 redesign (DEC-015):** full redesign implemented per owner picks (dark glass + sidebar shell + indigo-slate + compact). Lint clean, build passes, prod smoke all 5 routes HTTP 200. Owner visual QA pending (hard-refresh localhost:3000): sidebar active states, mobile collapse <900px, dark contrast on tables/inputs, editor selection/drag still works inside shell.
 
 - **2026-12-13 private history (DEC-014):** implemented `lib/history.js` + `/history` page + owner-only rules (`users/{uid}/sticker_history`). Generator saves batch (rows+snapshot+counts) after successful generation with non-fatal warning on failure; History lists own batches realtime, view-rows, re-generate+print from snapshot, owner delete. Lint clean, build passes (new `/history` route), prod smoke `/history /stickers /settings` HTTP 200. **Live two-user isolation + save/reprint pending Firebase deploy + browser QA (TC-HIST below) — not yet marked passed.**

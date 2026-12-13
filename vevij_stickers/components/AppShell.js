@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { History as HistoryIcon, Layers, LogOut, Settings2, Sticker } from "lucide-react";
+import { History as HistoryIcon, Layers, LogOut, Settings2 } from "lucide-react";
 
 const NAV = [
   { href: "/stickers", label: "Generator", icon: Layers },
@@ -15,11 +15,8 @@ export default function AppShell({ user, onLogout, children }) {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-badge"><Sticker size={21} /></span>
-          <span>
-            <strong>Vevij Stickers</strong>
-            <small>Excel → Stickers</small>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Vevij Stickers" className="brand-logo" />
         </div>
         <nav className="sidebar-nav" aria-label="Main">
           {NAV.map(({ href, label, icon: Icon }) => (

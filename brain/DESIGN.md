@@ -2,6 +2,10 @@
 
 **Status:** v3 implemented 2026-12-13 — full redesign per owner picks: **dark glass premium + left sidebar shell + indigo-slate palette + compact pro density** (DEC-015). Supersedes v2 (2026-12-12) and the plain reference port. Sticker appearance spec: [CANVAS_LOGIC.md](./CANVAS_LOGIC.md).
 
+**Logo usage (2026-12-13):** `vevij_stickers/public/logo.png` (V mark, black/red) shown in sidebar brand, landing nav + footer, login header, route loader, and as favicon (`_app.js` icon link). Root GitHub `README.md` embeds it via relative path.
+
+**Landing (redesigned 2026-12-13):** product-specific, not generic — glass nav with logo, hero copy tied to door-frame/Excel workflow with floating sample-sticker mock + feature chips, stat strip (100×40mm / row×QTY / drag editor / private history), 3-step "how it works", bento features with mini editor-canvas mock, CTA + footer with logo.
+
 ## v3 (2026-12-13, DEC-015)
 
 - **Shell:** `components/AppShell.js` — fixed 228px sidebar (brand badge, Generator/History/Templates nav with active gradient pill, user avatar-email + Logout at bottom); collapses to horizontal top bar under 900px. Landing/login stay standalone showcases.

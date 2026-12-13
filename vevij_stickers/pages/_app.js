@@ -23,7 +23,7 @@ export default function App({ Component, pageProps }) {
         <title>Vevij Stickers - Excel to Sticker Generator</title>
         <meta name="description" content="Upload Excel, customize sticker templates with drag-and-drop, and print thermal stickers." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" type="image/png" href="/logo.png" />
       </Head>
       <div className="app-bg"><div className="page-transition"><Component {...pageProps} /></div></div>
       {isRouteLoading && (
