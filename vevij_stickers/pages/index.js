@@ -43,7 +43,7 @@ export default function Home() {
       {/* Nav */}
       <nav className="landing-nav glass-bar animate-in" aria-label="Main">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="Vevij Stickers" className="brand-logo" />
+        <img src="/logo.png" alt="Labelpro" className="brand-logo" />
         <div className="nav-links">
           <a href="#how">How it works</a>
           <a href="#features">Features</a>
@@ -121,7 +121,7 @@ export default function Home() {
             <p>Every Excel column becomes a draggable element. Drop it on the canvas, resize it, change fonts, save it as your template — shared via Firebase, editable only by its creator.</p>
             <div className="mini-canvas" aria-hidden="true">
               <span className="mini-el" style={{ top: "8%", fontSize: 21 }}>WO.NO- 707.48</span>
-              <span className="mini-el" style={{ top: "32%", fontSize: 21, outline: "2px solid #6366f1", outlineOffset: 3 }}>MAIN DOOR FRAME</span>
+              <span className="mini-el" style={{ top: "32%", fontSize: 21, outline: "2px solid #0866E8", outlineOffset: 3 }}>MAIN DOOR FRAME</span>
               <span className="mini-el" style={{ top: "56%", fontSize: 21 }}>1080 X 2345 X 223 MM</span>
               <span className="mini-el" style={{ top: "80%", fontSize: 11, fontWeight: 600 }}>KUMAR PARK RESIDENCY…</span>
             </div>
@@ -149,7 +149,7 @@ export default function Home() {
           <img src="/logo.png" alt="Vevij" className="brand-logo" style={{ height: 34 }} />
           <span style={{ color: "rgba(255,255,255,.6)", fontSize: 13 }}>Door-frame stickers, straight from Excel.</span>
         </span>
-        <span style={{ color: "rgba(255,255,255,.5)", fontSize: 13 }}>© 2026 Vevij Stickers · Next.js + Firebase</span>
+        <span style={{ color: "rgba(255,255,255,.5)", fontSize: 13 }}>© 2026 Labelpro · Next.js + Firebase</span>
       </footer>
     </div>
   );

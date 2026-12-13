@@ -1,6 +1,6 @@
 # DESIGN — UI/UX Principles, Tokens, Components
 
-**Status:** v3 implemented 2026-12-13 — full redesign per owner picks: **dark glass premium + left sidebar shell + indigo-slate palette + compact pro density** (DEC-015). Supersedes v2 (2026-12-12) and the plain reference port. Sticker appearance spec: [CANVAS_LOGIC.md](./CANVAS_LOGIC.md).
+**Status:** v4 brand palette implemented 2026-12-13 (DEC-017) on v3 shell — **Navy #0B1F4B · Blue #0866E8 · Orange #FF8A00** (supersedes indigo-slate colors of DEC-015; sidebar shell + compact density retained). New Labelpro logo in `public/logo.png` (white backing chip on dark surfaces so navy wordmark reads). Sticker appearance spec: [CANVAS_LOGIC.md](./CANVAS_LOGIC.md).
 
 **Logo usage (2026-12-13):** `vevij_stickers/public/logo.png` (V mark, black/red) shown in sidebar brand, landing nav + footer, login header, route loader, and as favicon (`_app.js` icon link). Root GitHub `README.md` embeds it via relative path.
 
@@ -71,5 +71,5 @@ From the attached BarTender sample ([CANVAS_LOGIC.md](./CANVAS_LOGIC.md)): white
 
 - [ ] DEC-003: globals.css-first vs Tailwind-first (proposed: globals.css primary).
 - [ ] Replace reference illustration placeholders with real Stickers artwork or remove them.
-- [ ] Branding sweep: "Vevij QR" → "Vevij Stickers" (title, hero, footer); logo asset for loader (reference uses `/logo.png`).
+- [ ] Branding sweep: "Vevij QR" → "Labelpro" (title, hero, footer); logo asset for loader (reference uses `/logo.png`).
 - [ ] Logo element default in Default Template (in sample BarTender workspace, above label — placement TBD per DEC-011).

@@ -1,4 +1,4 @@
-# Vevij Stickers
+# Labelpro
 
 Login → upload Excel → generate text stickers → print on a TSC thermal printer (100×40mm default).
 Excel columns and the sticker canvas are customizable in-app with a drag-and-drop template editor.

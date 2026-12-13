@@ -16,7 +16,7 @@ export default function AppShell({ user, onLogout, children }) {
       <aside className="sidebar">
         <div className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="Vevij Stickers" className="brand-logo" />
+          <img src="/logo.png" alt="Labelpro" className="brand-logo" />
         </div>
         <nav className="sidebar-nav" aria-label="Main">
           {NAV.map(({ href, label, icon: Icon }) => (

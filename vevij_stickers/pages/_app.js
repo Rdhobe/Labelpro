@@ -20,7 +20,7 @@ export default function App({ Component, pageProps }) {
   return (
     <>
       <Head>
-        <title>Vevij Stickers - Excel to Sticker Generator</title>
+        <title>Labelpro - Excel to Sticker Generator</title>
         <meta name="description" content="Upload Excel, customize sticker templates with drag-and-drop, and print thermal stickers." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" type="image/png" href="/logo.png" />

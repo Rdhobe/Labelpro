@@ -1,10 +1,10 @@
-# PRD — Vevij Stickers
+# PRD — Labelpro
 
 **Status:** Revised 2026-12-11 per owner confirmations (DEC-009/010/011): **no approval, no storage, text-only stickers, in-app customizable templates.** Original brief: [Project requirements.md](./Project%20requirements.md).
 
 ## 1. Vision
 
-Factory staff upload a frame-size Excel sheet and directly print correct text stickers for door frames — no manual label editing in BarTender, no waiting on approvals. Vevij Stickers replaces the manual BarTender step (attached sample: BarTender 100×40 file, TSC TTP-244 Pro) with an in-app flow, while keeping Excel/canvas formats customizable per project/customer.
+Factory staff upload a frame-size Excel sheet and directly print correct text stickers for door frames — no manual label editing in BarTender, no waiting on approvals. Labelpro replaces the manual BarTender step (attached sample: BarTender 100×40 file, TSC TTP-244 Pro) with an in-app flow, while keeping Excel/canvas formats customizable per project/customer.
 
 Sample sticker (attached canvas):
 

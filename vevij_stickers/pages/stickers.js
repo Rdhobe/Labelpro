@@ -133,10 +133,10 @@ export default function StickersPage() {
       </div>
 
       <div className="card animate-in" style={{ marginTop: "1.2rem", animationDelay: ".14s" }}>
-        <h2 style={{ marginBottom: ".75rem", display: "flex", gap: 8, alignItems: "center" }}><Upload size={22} style={{ color: "#818cf8" }} /> Upload Excel</h2>
+        <h2 style={{ marginBottom: ".75rem", display: "flex", gap: 8, alignItems: "center" }}><Upload size={22} style={{ color: "#6FB1FF" }} /> Upload Excel</h2>
         <p style={{ color: "#94a3b8", fontSize: 14, marginBottom: "1rem" }}>
           Default columns: WO. NO · DESCRIPTION · HIGHT · WIDTH · THICKNESS · PROJECT NAME · FLAT NO · QTY.
-          Headers/order can be remapped in Template Settings. <a href="/example.xlsx" download style={{ color: "#818cf8", fontWeight: 600 }}>Download the example file</a> to see the format.
+          Headers/order can be remapped in Template Settings. <a href="/example.xlsx" download style={{ color: "#6FB1FF", fontWeight: 600 }}>Download the example file</a> to see the format.
         </p>
         <div
           className={`dropzone${dragOver ? " drag-over" : ""}`}
@@ -180,7 +180,7 @@ export default function StickersPage() {
       {stickers.length > 0 && (
         <div className="card animate-pop" style={{ marginTop: "1.2rem" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: "1rem" }}>
-            <h2 style={{ display: "flex", gap: 8, alignItems: "center" }}><Printer size={22} style={{ color: "#818cf8" }} /> Stickers ({stickers.length})</h2>
+            <h2 style={{ display: "flex", gap: 8, alignItems: "center" }}><Printer size={22} style={{ color: "#6FB1FF" }} /> Stickers ({stickers.length})</h2>
             <button className="btn-primary" onClick={() => printStickers(stickers, template)}>Print Stickers</button>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))", gap: 16 }}>

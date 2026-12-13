@@ -1,10 +1,10 @@
-# Project Requirements — Vevij Stickers (Original Brief + Confirmations)
+# Project Requirements — Labelpro (Original Brief + Confirmations)
 
 ## Original Brief (2026-12-11, as received)
 
 - Create a new project **just like the existing QR code project** (`C:\projects\vevij QR\vevij_qr`).
 - Core features: **Login · Upload the Excel · Generate QR stickers**.
-- Project name: **Vevij Stickers**.
+- Project name: **Labelpro**.
 - Layout: a `brain/` folder + a project folder created with the Next.js scaffolding command (`npx create-next-app … vevij_stickers`).
 - Initially "not starting building project yet" — folders first; scaffolding then explicitly requested.
 

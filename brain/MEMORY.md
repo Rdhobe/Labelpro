@@ -4,7 +4,7 @@ Short verified facts only; detail lives in topical docs. Revised 2026-12-11 (DEC
 
 ## Project Identity
 
-- **Vevij Stickers** — login → upload Excel → generate **text** stickers → print (TSC TTP-244 Pro, 100×40mm). Workspace `C:\projects\vevij Stickers\` = `brain/` (docs) + `vevij_stickers/` (Next.js app).
+- **Labelpro** — login → upload Excel → generate **text** stickers → print (TSC TTP-244 Pro, 100×40mm). Workspace `C:\projects\vevij Stickers\` = `brain/` (docs) + `vevij_stickers/` (Next.js app).
 - **No approval, no storage, no QR bitmap** (owner-confirmed 2026-12-11). Reference `vevij_qr` approval/Firestore/QR-canvas behaviour is superseded — see [APPROVAL_LOGIC.md](./APPROVAL_LOGIC.md) tombstone. Reference still useful for login/print patterns.
 - **Customizable via drag-and-drop template editor** (DEC-011/012): left sticker canvas (drag/resize/select elements, drop columns from sidebar to add them — fitting all Excel columns), right sidebar (columns, size sliders, font, actions, layers, sticker size). Default = attached BarTender layout as positioned elements.
 - **History (DEC-014, 2026-12-13):** each successful generation saves a private batch to Firestore `users/{uid}/sticker_history/{id}` (normalized rows + template snapshot + counts, serverTimestamp) via `lib/history.js`; `/history` lists only your own (realtime), view/re-generate/print/delete-own. PNGs/raw file never stored — re-render from snapshot. Rules: owner-uid-only on that subcollection. Live isolation test pending deploy.

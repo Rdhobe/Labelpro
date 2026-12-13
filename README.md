@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="vevij_stickers/public/logo.png" alt="Vevij Stickers" width="220">
+  <img src="vevij_stickers/public/logo.png" alt="Labelpro" width="220">
 </p>
 
-<h1 align="center">Vevij Stickers</h1>
+<h1 align="center">Labelpro</h1>
 
 <p align="center">
   <strong>Excel in. Stickers out.</strong><br>
@@ -95,4 +95,4 @@ Full specs (login, Excel mapping, canvas/editor, templates, history, security, d
 
 ---
 
-<p align="center">© 2026 Vevij Stickers · Built with Next.js and Firebase</p>
+<p align="center">© 2026 Labelpro · Built with Next.js and Firebase</p>

@@ -98,6 +98,14 @@ Committed staged root repo (61 files) as `b9da3e3` "feat: Vevij Stickers - login
 - **Landing redesigned** (was generic): glass nav, product hero (Excel→sticker copy + floating sample sticker with feature chips), stat strip, 3-step how-it-works, bento features with mini drag-editor mock, CTA/footer. Auth redirect logic unchanged.
 - **Verification:** lint clean, build passes, prod smoke `/` + `/logo.png` HTTP 200 (11,818 bytes; favicon link present in HTML). Not committed/pushed yet (awaiting owner).
 
+## 2026-12-13 (later still) — Rebrand to Labelpro
+
+Owner: *"we are re-labling the brand name as Labelpro."* Display brand renamed Vevij Stickers → **Labelpro** across UI (title, logo alts, footer), root/app READMEs, rules/CSS comments, and living brain docs (DEC-016). Intentionally unchanged: folder names, npm package name, GitHub repo URL, localStorage keys, logo image file, historical changelog entries. Verified via git grep (only paths/URLs/history retain old name) + lint/build/smoke in same session. Not committed yet.
+
+## 2026-12-13 (later still) — Brand colors + new logo; pushed to Labelpro repo
+
+Owner provided palette (Navy #0B1F4B · Blue #0866E8 · Orange #FF8A00), updated `public/logo.png` (Labelpro wordmark), and instructed push to https://github.com/Rdhobe/Labelpro.git (DEC-017). Palette applied across `styles/globals.css` + page hexes (indigo remnants zero by grep): primary gradient Blue→Navy, gradient-text/progress Blue→Orange, navy backdrop orbs, brand-blue selection/focus. Logo now sits on white backing chip (`.brand-logo`) for navy-wordmark legibility on dark. This commit also carries the pending DEC-016 rebrand (Labelpro display name) changes. Remote origin switched to Labelpro.git; env files excluded (tree scan zero `.env*`).
+
 ## Template for future entries
 
 ```

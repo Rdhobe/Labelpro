@@ -1,6 +1,6 @@
-# APPROVAL_LOGIC — SUPERSEDED (No Approval in Vevij Stickers)
+# APPROVAL_LOGIC — SUPERSEDED (No Approval in Labelpro)
 
-> **Superseded 2026-12-11 by DEC-009.** Approval is **not required** in Vevij Stickers. The current flow is:
+> **Superseded 2026-12-11 by DEC-009.** Approval is **not required** in Labelpro. The current flow is:
 >
 > **Login → Upload Excel → Generate text stickers → Print** — direct, with no submit-for-approval step and **no Firestore storage** of uploads/requests.
 >

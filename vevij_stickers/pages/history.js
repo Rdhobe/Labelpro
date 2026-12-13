@@ -73,7 +73,7 @@ export default function HistoryPage() {
         {loadError && <div className="error-message">{loadError}</div>}
         {!loading && !loadError && records.length === 0 && (
           <div className="card animate-in" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
-            <HistoryIcon size={44} style={{ color: "#818cf8", marginBottom: 12 }} />
+            <HistoryIcon size={44} style={{ color: "#6FB1FF", marginBottom: 12 }} />
             <h2 style={{ marginBottom: 8 }}>No history yet</h2>
             <p style={{ color: "#94a3b8", marginBottom: 18 }}>Generate stickers from an Excel upload and the batch will appear here — visible only to you.</p>
             <button className="btn-primary" onClick={() => router.push("/stickers")}>Go to Generator</button>

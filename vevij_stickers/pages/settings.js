@@ -429,9 +429,9 @@ export default function SettingsPage() {
             <h3 style={{ marginBottom: 8 }}>Layers</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {[...working.elements].reverse().map((el) => (
-                <div key={el.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 8, background: el.id === selectedId ? "rgba(99,102,241,.22)" : "rgba(2,6,23,.4)", border: "1px solid rgba(148,163,184,.25)", color: "#e2e8f0" }}>
+                <div key={el.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 8px", borderRadius: 8, background: el.id === selectedId ? "rgba(8,102,232,.22)" : "rgba(2,6,23,.4)", border: "1px solid rgba(148,163,184,.25)", color: "#e2e8f0" }}>
                   <button type="button" onClick={() => setSelectedId(el.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{resolveFormat(el.format, SAMPLE_ROW) || el.format}</button>
-                  <button type="button" aria-label="Toggle visibility" onClick={() => updateElement(el.id, { visible: el.visible === false })} style={{ background: "none", border: "none", cursor: "pointer", color: "#818cf8" }}>{el.visible === false ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                  <button type="button" aria-label="Toggle visibility" onClick={() => updateElement(el.id, { visible: el.visible === false })} style={{ background: "none", border: "none", cursor: "pointer", color: "#6FB1FF" }}>{el.visible === false ? <EyeOff size={17} /> : <Eye size={17} />}</button>
                 </div>
               ))}
               {working.elements.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No elements yet.</p>}

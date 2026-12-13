@@ -4,7 +4,7 @@ Read with [BRAIN.md](./BRAIN.md), [RULES.md](./RULES.md), and the task's logic d
 
 ## 1. Project Overview
 
-**Vevij Stickers** — signed-in users upload Excel (default format in [EXCEL_LOGIC.md](./EXCEL_LOGIC.md)), generate **text stickers** from a customizable in-app template ([TEMPLATE_LOGIC.md](./TEMPLATE_LOGIC.md), [CANVAS_LOGIC.md](./CANVAS_LOGIC.md)), and print them on a TSC TTP-244 Pro (100×40mm). **No approval, no Firestore/storage, no QR bitmap** (DEC-009/010/011) — reference `vevij_qr` approval/QR/Firestore behaviour is superseded ([APPROVAL_LOGIC.md](./APPROVAL_LOGIC.md) tombstone).
+**Labelpro** — signed-in users upload Excel (default format in [EXCEL_LOGIC.md](./EXCEL_LOGIC.md)), generate **text stickers** from a customizable in-app template ([TEMPLATE_LOGIC.md](./TEMPLATE_LOGIC.md), [CANVAS_LOGIC.md](./CANVAS_LOGIC.md)), and print them on a TSC TTP-244 Pro (100×40mm). **No approval, no Firestore/storage, no QR bitmap** (DEC-009/010/011) — reference `vevij_qr` approval/QR/Firestore behaviour is superseded ([APPROVAL_LOGIC.md](./APPROVAL_LOGIC.md) tombstone).
 
 **Current reality (verified 2026-12-11):** `vevij_stickers/` is a `create-next-app` scaffold (Next 16.5.1, React 19.3.1, JS, Pages Router, Tailwind 4, ESLint) with `firebase`/`xlsx`/`lucide-react` installed (`qrcode` installed but unused by target) and **no feature code ported**. Scaffold `npm run build` + `npm run lint` pass (declared eslint ^10 vs installed 9.39.5 — P2-11). No Firebase env/project configured yet; no tests.
 

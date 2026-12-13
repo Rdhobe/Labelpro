@@ -75,7 +75,7 @@ router.push("/login");
 
 ## 6. App Chrome — `pages/_app.js` pattern
 
-Globals CSS import, `<Head>` (title → "Vevij Stickers…"), route-change loader overlay — port per [DESIGN.md](./DESIGN.md).
+Globals CSS import, `<Head>` (title → "Labelpro…"), route-change loader overlay — port per [DESIGN.md](./DESIGN.md).
 
 ## 7. Port Checklist (Stickers)
 

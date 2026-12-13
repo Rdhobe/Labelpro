@@ -74,6 +74,16 @@ Format: `DEC-NNN` — title, date, status, context, decision, consequences. Appe
 - **Decision:** Owner chose **dark glass premium** style, **left sidebar shell** navigation, **indigo-slate** brand colors, and **compact pro** density (over light-minimal/vibrant/monochrome, top-bar, purple-blue-keep, spacious options). Implemented as design system v3: `components/AppShell.js` (fixed sidebar, mobile top-bar collapse), dark-glass cards/inputs/tables, indigo gradients, compact spacing, retained smooth CSS animations + reduced-motion support. All authenticated pages (Generator/History/Templates) migrated into the shell; landing/login standalone.
 - **Consequences:** Supersedes DESIGN v2 styling and DEC-003's proposed globals-first parity (now: custom dark system, reference styling only as historical token source). Sticker canvas itself stays white for print fidelity.
 
+## DEC-016 — Rebrand display name to Labelpro (ACCEPTED)
+- **Date:** 2026-12-13 · **Status:** Accepted (owner: *"we are re-labelling the brand name as Labelpro"*)
+- **Decision:** User-facing brand name changed **Vevij Stickers → Labelpro** everywhere: page title/meta, sidebar/landing/login logo alt text + footer copyright, root + app READMEs, firestore.rules comment, CSS header, and living brain docs (PRD, BRAIN, MEMORY, ARCHITECTURE, TEMPLATE/CANVAS/EXCEL/LOGIN logic headers, AGENTS/RULES/DESIGN). **Unchanged intentionally:** workspace folder + app folder names (`vevij Stickers/`, `vevij_stickers/`), npm package name, GitHub repo URL (`vevijstickers.git`), localStorage keys (`vevij-stickers-*` — renaming would orphan users' templates/active choice), logo image file (`public/logo.png` — no new Labelpro asset provided yet; swap the file to update everywhere), and historical CHANGES_LOG/DECISION entries.
+- **Consequences:** If a Labelpro logo asset is supplied later, replace `vevij_stickers/public/logo.png` only. Folder/repo renames are separate deliberate operations if ever wanted.
+
+## DEC-017 — Brand colors Navy/Blue/Orange, new logo, repo moved to Labelpro (ACCEPTED)
+- **Date:** 2026-12-13 · **Status:** Accepted (owner provided palette + updated `public/logo.png`, instructed push to new repo)
+- **Decision:** Brand palette **Navy #0B1F4B · Blue #0866E8 · Orange #FF8A00** replaces indigo-slate (DEC-015): `--grad` = Blue→Navy, gradient text/progress accent Blue→Orange, navy-based app backdrop with blue/orange glows, selection/focus in brand blue (tints derived only for dark-surface legibility). New Labelpro logo (blue/orange mark, navy/orange wordmark) replaces `vevij_stickers/public/logo.png` everywhere it is used; on dark surfaces it sits on a white backing chip (`.brand-logo`) so navy wordmark text stays readable. Git remote `origin` moved to **https://github.com/Rdhobe/Labelpro.git** (full history pushed; old `vevijstickers` repo untouched). No env files committed (verified by tree scan).
+- **Consequences:** Supersedes DEC-015 palette portion (sidebar shell/compact density retained). DEC-016 rebrand (display name) ships in the same commit series.
+
 ---
 <!-- Template:
 ## DEC-NNN — Title

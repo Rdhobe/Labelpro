@@ -1,4 +1,4 @@
-# ARCHITECTURE — Vevij Stickers
+# ARCHITECTURE — Labelpro
 
 > **Revised 2026-12-11 (DEC-009/010/011):** no approval, no request storage, text-only stickers, customizable templates. This file supersedes the earlier approval/Firestore/QR architecture for Stickers. The reference `vevij_qr` had approval + Firestore + QR canvas — intentionally **not** carried over.
 

@@ -1,6 +1,6 @@
-# Brain Documentation Guide — Vevij Stickers
+# Brain Documentation Guide — Labelpro
 
-The `brain/` directory is the knowledge base and operating manual for **Vevij Stickers** (login → upload Excel → generate text stickers → print; customizable templates; no approval, no storage).
+The `brain/` directory is the knowledge base and operating manual for **Labelpro** (login → upload Excel → generate text stickers → print; customizable templates; no approval, no storage).
 
 ## What This Directory Is / Is Not
 

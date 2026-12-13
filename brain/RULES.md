@@ -1,6 +1,6 @@
 # RULES — Development Conventions
 
-Enforceable rules for Vevij Stickers (revised 2026-12-11: no approval/storage, text-only customizable stickers — DEC-009/010/011). Workflow: [AGENTS.md](./AGENTS.md).
+Enforceable rules for Labelpro (revised 2026-12-11: no approval/storage, text-only customizable stickers — DEC-009/010/011). Workflow: [AGENTS.md](./AGENTS.md).
 
 ## 1. Scope Rules
 

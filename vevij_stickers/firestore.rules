@@ -2,7 +2,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Vevij Stickers: shared templates doc only.
+    // Labelpro: shared templates doc only.
     // Any signed-in user can read/use all templates and save changes
     // (creator-only edit/delete + locked default are enforced in app code).
     match /settings/templates {
