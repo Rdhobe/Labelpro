@@ -28,7 +28,7 @@ Authentication: Firebase **email/password login required** before generating. No
 ## 3. Functional Requirements
 
 ### FR-1 Authentication
-Register/sign in (password ≥ 6, confirm on register, friendly Firebase error mapping); signed-in users redirect from landing/login to the generator; logout returns to login. → [LOGIN_LOGIC.md](./LOGIN_LOGIC.md)
+Register/sign in via dedicated routes: `/signup` (full name required, optional company, email, password ≥6 + confirm) and `/login` (sign-in only), friendly Firebase error mapping; full name → Auth display name, name/company → owner-only `users/{uid}` profile doc (DEC-018). Signed-in users redirect from landing/login/signup to the generator; logout returns to login. → [LOGIN_LOGIC.md](./LOGIN_LOGIC.md)
 
 ### FR-2 Excel Upload with Customizable Mapping
 First sheet of `.xlsx/.xls`; headers mapped to canonical fields (`woNo, description, width, height, thickness, projectName, flatNo, qty`) through the active template (defaults incl. `HIGHT`→height, `WO. NO`→woNo). Normalize types, validate required numerics, clear errors naming unmapped/invalid fields, preview normalized rows. **No submit step, nothing stored.** → [EXCEL_LOGIC.md](./EXCEL_LOGIC.md)

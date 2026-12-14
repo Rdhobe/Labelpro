@@ -14,18 +14,19 @@
 
 ## ✨ Features
 
-- 🔐 **Firebase email/password login** gates the generator
+- 🔐 **Firebase email/password auth** with a dedicated signup page (full name + optional company) gates the generator
 - 📊 **Excel upload** (`.xlsx`/`.xls`) with **customizable column mapping** — headers/order can change without code
 - 🎛️ **Drag-and-drop template editor** — left sticker canvas + right sidebar (columns, font/size sliders, actions, layers, sticker size); dragging a column onto the canvas adds its element
 - 🏷️ **Text sticker generation** — every row × its `QTY`, rendered on canvas with auto-fit text
 - 🖨️ **Thermal print** — one sticker per 100×40&nbsp;mm page for TSC printers (TTP-244 Pro tested layout)
-- 🕘 **Private history** — each generated batch saves to your own Firestore history; only you can see it, and you can re-print it anytime
+- 🕘 **History** — each generated batch saves to Firestore; employees see their own history, admins can review all users' work
+- 👤 **Admin & access** — default role is employee; admin (set manually in Firestore) can manage users, enable/disable access, and view work history
 - 🔒 **Locked default template** — shared templates via Firestore; only a template's creator can edit/delete it, and edits to the built-in default save as a new template
 
 ## 🚀 How it works
 
 ```
-Login → (Template Settings) → Upload Excel → Preview → Generate → Print
+Signup/Login → (Template Settings) → Upload Excel → Preview → Generate → Print
 ```
 
 1. **Upload** a frame-size sheet (try the downloadable `example.xlsx`)
@@ -53,7 +54,7 @@ Download `example.xlsx` from the generator page (`vevij_stickers/public/example.
 ## 🛠️ Tech stack
 
 - **Next.js 16** (Pages Router) + **React 19** + JavaScript
-- **Firebase Auth** (login) · **Cloud Firestore** (shared templates `settings/templates` + private per-user history `users/{uid}/sticker_history`)
+- **Firebase Auth** (signup/login) · **Cloud Firestore** (simple model: `users/{uid}` profiles/roles/access, flat `history/{id}` work records, shared `settings/templates`)
 - **SheetJS (`xlsx`)** for in-browser Excel parsing · **Canvas** for sticker rendering · **Lucide** icons
 - Dark-glass, indigo-slate UI with a sidebar app shell and smooth CSS animations
 
@@ -82,11 +83,11 @@ vevij Stickers/
 ├── README.md            ← you are here
 ├── brain/               ← product/architecture/logic documentation (start with BRAIN.md)
 └── vevij_stickers/      ← Next.js app
-    ├── pages/           ← /, /login, /stickers (generator), /history, /settings (templates)
+    ├── pages/           ← /, /login, /signup, /stickers (generator), /history, /settings (templates)
     ├── components/      ← AppShell (sidebar layout)
-    ├── lib/             ← firebase, templates, templateStore, excel, sticker, history
+    ├── lib/             ← firebase, profile, templates, templateStore, excel, sticker, history
     ├── public/          ← logo, example.xlsx, favicon
-    └── firestore.rules  ← settings/templates + per-user history rules
+    └── firestore.rules  ← settings/templates + per-user history/profile rules
 ```
 
 ## 📄 Documentation

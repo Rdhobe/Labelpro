@@ -84,6 +84,23 @@ Format: `DEC-NNN` — title, date, status, context, decision, consequences. Appe
 - **Decision:** Brand palette **Navy #0B1F4B · Blue #0866E8 · Orange #FF8A00** replaces indigo-slate (DEC-015): `--grad` = Blue→Navy, gradient text/progress accent Blue→Orange, navy-based app backdrop with blue/orange glows, selection/focus in brand blue (tints derived only for dark-surface legibility). New Labelpro logo (blue/orange mark, navy/orange wordmark) replaces `vevij_stickers/public/logo.png` everywhere it is used; on dark surfaces it sits on a white backing chip (`.brand-logo`) so navy wordmark text stays readable. Git remote `origin` moved to **https://github.com/Rdhobe/Labelpro.git** (full history pushed; old `vevijstickers` repo untouched). No env files committed (verified by tree scan).
 - **Consequences:** Supersedes DEC-015 palette portion (sidebar shell/compact density retained). DEC-016 rebrand (display name) ships in the same commit series.
 
+## DEC-018 ? Dedicated /signup page with name/company profile (ACCEPTED)
+- **Date:** 2026-12-14 ? **Status:** Accepted (owner: *"i want to add it signup for new users"*; selected dedicated route + extra fields + landing entry)
+- **Context:** Registration previously existed only as a mode toggle on `/login`. Owner wants a dedicated signup route, visible entry points from the landing page, and additional name/company fields for new users.
+- **Decision:** Add `pages/signup.js` at `/signup` ? full name (required), company (optional), email, password + confirm, validation + mapped Firebase errors; success ? `/stickers`. Full name ? Firebase Auth `displayName`; name/company/email ? Firestore `users/{uid}` profile doc (non-blocking on failure). `/login` becomes sign-in only and links to `/signup`; landing "Get Started" routes to `/signup`. App shell user chip prefers display name.
+- **Consequences:** Self-registration is confirmed **open**. Deploy updated `firestore.rules` (P0-2). Extended by DEC-019 (roles/access, flat history).
+
+## DEC-019 ? Simple roles/access + flat history collection (ACCEPTED)
+- **Date:** 2026-12-14 ? **Status:** Accepted (owner: keep collections simple; first user marked ADMIN in DB; admin manages users/access and sees all work history; default role employee)
+- **Context:** After signup, owner wants a simple model (no complicated nested trail), a manually-promoted first admin, admin management of users/access, admin visibility of all work history, and default employee role.
+- **Decision:** **Simple model (2 data collections + templates):**
+  - `users/{uid}` = `{uid, name, company, email, role, active, createdAt}`. `role` defaults to `employee`; `active` defaults to `true`. **First admin is set manually** in Firestore console (`role: "admin"`). No nested per-user history subcollection.
+  - `history/{historyId}` = flat top-level collection `{userId, userName, userEmail, createdAt, templateId, templateName, templateSnapshot, rows, rowCount, stickerCount, intendedStickers, failures}` (PNGs still not stored).
+  - `settings/templates` unchanged (DEC-013).
+  **Access/UI:** `/admin` page (admins only) lists users, changes role employee/admin, enables/disables access, and views any user's saved history. Employees see only their own history. Disabled users are blocked in the app shell and by rules for history writes.
+  **Rules:** owner creates own profile only as employee+active; owner cannot change own role/active; admin can manage users; history read = owner or admin, create/delete own (active) or admin.
+- **Consequences:** Supersedes DEC-014's nested `users/{uid}/sticker_history/*` path (history is now flat). Old nested history docs (if any) are not auto-migrated and are no longer read by the UI. Updated `firestore.rules` must be deployed (P0-2). Admin bootstrap is manual by design (no in-app privilege escalation).
+
 ---
 <!-- Template:
 ## DEC-NNN — Title

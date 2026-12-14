@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { History as HistoryIcon, Layers, LogOut, Settings2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { History as HistoryIcon, Layers, LogOut, Settings2, Users as UsersIcon, ShieldOff } from "lucide-react";
+import { ensureUserProfile, isAdminProfile, subscribeUserProfile } from "../lib/profile";
 
 const NAV = [
   { href: "/stickers", label: "Generator", icon: Layers },
@@ -10,7 +12,43 @@ const NAV = [
 
 export default function AppShell({ user, onLogout, children }) {
   const router = useRouter();
-  const initial = (user?.email || "?").trim().charAt(0).toUpperCase();
+  const [profileState, setProfileState] = useState(null);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    let unsub = () => {};
+    let cancelled = false;
+    (async () => {
+      try { await ensureUserProfile(user); } catch { /* Firestore/rules not ready — app still usable */ }
+      if (cancelled) return;
+      unsub = subscribeUserProfile(user.uid, setProfileState);
+    })();
+    return () => { cancelled = true; unsub(); };
+  }, [user]);
+
+  const profile = user?.uid ? profileState : null;
+  const label = profile?.name || user?.displayName || user?.email || "";
+  const initial = (label || "?").trim().charAt(0).toUpperCase();
+  const admin = isAdminProfile(profile);
+  const nav = admin ? [...NAV, { href: "/admin", label: "Admin", icon: UsersIcon }] : NAV;
+
+  if (profile?.active === false) {
+    return (
+      <div className="container">
+        <div className="card animate-in" style={{ maxWidth: 560, margin: "12vh auto", padding: "2.6rem 2rem", textAlign: "center" }}>
+          <ShieldOff size={46} style={{ color: "#f87171", marginBottom: 14 }} />
+          <h1 style={{ color: "#f8fafc", fontSize: "1.4rem", marginBottom: 10 }}>Access disabled</h1>
+          <p style={{ color: "#94a3b8", marginBottom: 20 }}>
+            Your account has been disabled by an administrator. Contact your admin to restore access.
+          </p>
+          <button type="button" className="btn-secondary" onClick={onLogout} style={{ justifyContent: "center" }}>
+            <LogOut size={16} /> Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -19,16 +57,19 @@ export default function AppShell({ user, onLogout, children }) {
           <img src="/logo.png" alt="Labelpro" className="brand-logo" />
         </div>
         <nav className="sidebar-nav" aria-label="Main">
-          {NAV.map(({ href, label, icon: Icon }) => (
+          {nav.map(({ href, label: navLabel, icon: Icon }) => (
             <Link key={href} href={href} className={`side-link${router.pathname === href ? " active" : ""}`}>
-              <Icon size={18} /> {label}
+              <Icon size={18} /> {navLabel}
             </Link>
           ))}
         </nav>
         <div className="sidebar-user">
           <div className="user-chip">
             <span className="avatar" aria-hidden="true">{initial}</span>
-            <span className="email" title={user?.email}>{user?.email}</span>
+            <span className="email" title={user?.email}>
+              {label}
+              {admin && <span className="badge" style={{ marginLeft: 6, fontSize: 10, padding: "1px 7px" }}>Admin</span>}
+            </span>
           </div>
           <button type="button" className="btn-secondary btn-small" onClick={onLogout} style={{ justifyContent: "center" }}>
             <LogOut size={15} /> Logout

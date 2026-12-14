@@ -29,12 +29,15 @@
 | ID | Case | Expected |
 | --- | --- | --- |
 | TC-AUTH-01 | `/` logged out / logged in | Landing shown / redirected to generator |
-| TC-AUTH-02 | Register: short pw, mismatched confirm, duplicate email | Exact mapped messages ([LOGIN_LOGIC.md](./LOGIN_LOGIC.md) §3) |
+| TC-AUTH-02 | Signup: empty name, short pw, mismatched confirm, duplicate email | Exact mapped messages ([LOGIN_LOGIC.md](./LOGIN_LOGIC.md) §3b) |
 | TC-AUTH-03 | Sign-in wrong/unknown, then correct | Mapped errors, then lands on generator |
 | TC-AUTH-04 | `/login` while signed in; generator while signed out | Redirect to generator / to login respectively |
-| TC-AUTH-05 | Mode toggle + password eye toggles work | Register↔sign-in switch visible; input type flips |
+| TC-AUTH-05 | Signup↔login links + password eye toggles work | `/signup` and `/login` link to each other; input type flips |
 | TC-AUTH-06 | Logout | Back on `/login`; generator locked again |
 | TC-AUTH-07 | Any ordinary signed-in account | Can upload + generate directly (no approval/role gate) |
+| TC-AUTH-08 | Signup with full name + company | Lands on generator; Auth `displayName` = full name (user chip); `users/{uid}` doc `{name, company, email, createdAt}` written |
+| TC-AUTH-09 | User B reads A's `users/{A}` profile doc (console/SDK) | Permission denied |
+| TC-AUTH-10 | Signup while Firestore rules are undeployed/unreachable | Account still created + name saved to Auth; profile doc failure only logged (no blocking error) |
 
 ## 2b. History (TC-HIST) — needs deployed Firestore + two signed-in users
 

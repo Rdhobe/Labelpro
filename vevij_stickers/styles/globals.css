@@ -151,7 +151,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .form-input:focus { outline:none; border-color:#6FB1FF; box-shadow: 0 0 0 4px rgba(8,102,232,.22); }
 .form-input::placeholder { color:#64748b; }
-select.form-input { cursor: pointer; }
+select.form-input { cursor: pointer; color-scheme: dark; }
+select.form-input option { background: #0f1d37; color: #f1f5f9; }
 .card select, .glass-bar select {
   background-color: rgba(2,6,23,.65); color:#e2e8f0; border:1px solid rgba(148,163,184,.35);
   border-radius:10px; padding:8px 10px;

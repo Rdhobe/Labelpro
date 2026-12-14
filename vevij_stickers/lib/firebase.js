@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
 } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
@@ -38,3 +39,5 @@ export const registerWithEmail = (email, password) =>
 export const loginWithEmail = (email, password) =>
   auth ? signInWithEmailAndPassword(auth, email, password) : Promise.reject(new Error("Firebase is not configured. Add NEXT_PUBLIC_FIREBASE_* values to .env.local."));
 export const logout = () => (auth ? signOut(auth) : Promise.resolve());
+export const updateUserProfile = (user, displayName) =>
+  user && displayName ? updateProfile(user, { displayName }) : Promise.resolve();

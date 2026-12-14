@@ -2,7 +2,7 @@
 
 **Project:** Labelpro
 **Status:** MVP implemented (code complete, lint+build+server smoke pass) — runtime pending: Firebase env (P0-2), browser drag/print QA, physical TSC test
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-14
 
 ## Project Purpose
 
@@ -22,8 +22,8 @@ Default size line: `{WIDTH} X {HEIGHT} X {THICKNESS} MM`, repeated per row `QTY`
 | Project folder | `vevij_stickers/` scaffolded 2026-12-11 via `npx create-next-app@latest vevij_stickers --js --no-typescript --tailwind --eslint --no-src-dir --no-app --import-alias="@/*" --use-npm`; `npm run build` + `npm run lint` pass |
 | Framework | Next.js 16.5.1, React 19.3.1, JavaScript, Pages Router (no `src/`), `@/*` alias |
 | Feature libraries | Installed: `firebase` ^13.5.0 (target use: **Auth only**), `xlsx` ^0.18.5, `lucide-react` ^1.90.0; `qrcode` ^1.5.4 also installed from the reference set but **unused** in the text-only target (build-time cleanup) |
-| Pages | **Implemented** — `/` landing, `/login`, `/stickers` generator, `/settings` drag editor; routes verified by build + production-server smoke (all HTTP 200) |
-| Auth | **Implemented (code)** — Firebase email/password; runtime needs `.env.local` (P0-2 TODO, `.env.example` shipped). Sign-in untested until env exists |
+| Pages | **Implemented** — `/` landing, `/login` sign-in, `/signup` create account (DEC-018), `/stickers` generator, `/settings` drag editor, `/history`; routes verified by build + production-server smoke |
+| Auth | **Implemented (code)** — Firebase email/password; dedicated `/signup` (name/company, DEC-018) + sign-in `/login`; runtime needs `.env.local` (P0-2 TODO, `.env.example` shipped). Runtime sign-up/sign-in untested until env exists |
 | Excel upload | **Implemented** — template mapping (incl. `HIGHT` alias), validation, preview; static `example.xlsx` contents verified |
 | Sticker canvas | **Implemented (code)** — text-only positioned elements, default BarTender layout, drag editor; canvas render + printer need browser/physical QA |
 | Templates | **Implemented (code)** — drag editor; shared storage in Firestore `settings/templates` (DEC-013: creator-only edit/delete, default immutable/fork-on-edit, localStorage imported once, per-user active selection local); runtime needs Firebase project + rules deploy (P0-2) |

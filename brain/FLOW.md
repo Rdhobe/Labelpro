@@ -5,13 +5,17 @@
 ## 1. Authentication Flow
 
 ```
-Landing (/) ──signed in──▶ Generator (/stickers proposed, DEC-005)
+Landing (/) ──signed in──▶ Generator (/stickers, DEC-005)
     │ signed out                 ▲ success
     ▼                            │
 Login (/login) ──────────────────┘        Logout ──▶ /login
+    │  "Create account"
+    ▼
+Signup (/signup) ──success──▶ /stickers   (name → Auth displayName;
+                                          name/company → owner-only users/{uid} doc)
 ```
 
-- Landing/login bounce signed-in users to the generator; generator requires sign-in.
+- Landing/login/signup bounce signed-in users to the generator; generator requires sign-in.
 - Any signed-in account can generate — no roles. → [LOGIN_LOGIC.md](./LOGIN_LOGIC.md)
 
 ## 2. Main Flow: Upload → Generate → Print

@@ -51,7 +51,7 @@
 | Page | States |
 | --- | --- |
 | Landing | Auth-resolving spinner → hero/features (signed out) or redirect (signed in) |
-| Login | Sign-in/register modes with working toggle, password visibility, loading submit, inline errors |
+| Login / Signup | Sign-in card (`/login`) and signup card (`/signup`, name/company) with password visibility, loading submit, inline errors |
 | Generator | Upload progress/error, mapped preview table, generation progress + partial-failure notice, sticker preview grid, Print button (popup-blocked guidance) |
 | Settings (drag editor) | Template list (create/duplicate/delete/set-active); **left:** sticker canvas (select/drag/resize elements, drop columns to add, live preview); **right sidebar:** draggable Columns list, selected-element editor (format, font, size slider, bold/align, auto-fit, x/y/w/h), Actions (duplicate/delete/layer order), Layers, Sticker size (W×H), label/logo settings; save validation errors; import/export actions |
 

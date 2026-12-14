@@ -17,7 +17,7 @@ The `brain/` directory is the knowledge base and operating manual for **Labelpro
 | [Project requirements.md](./Project%20requirements.md) | Original brief + 2026-12-11 confirmations |
 | [FEATURES.md](./FEATURES.md) | Feature registry with verified status |
 | [FLOW.md](./FLOW.md) | Login/upload/generate/print + settings flows |
-| [LOGIN_LOGIC.md](./LOGIN_LOGIC.md) | Firebase Auth login/register/redirects/logout |
+| [LOGIN_LOGIC.md](./LOGIN_LOGIC.md) | Firebase Auth sign-in/signup/redirects/logout |
 | [EXCEL_LOGIC.md](./EXCEL_LOGIC.md) | Default Excel format, template header mapping, validation |
 | [CANVAS_LOGIC.md](./CANVAS_LOGIC.md) | Text sticker canvas (attached BarTender sample), rendering, print |
 | [TEMPLATE_LOGIC.md](./TEMPLATE_LOGIC.md) | Drag-and-drop editor, element model, Firestore `settings/templates` persistence (creator-only edit, locked default), static example.xlsx |

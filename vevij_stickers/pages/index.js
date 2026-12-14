@@ -28,12 +28,12 @@ export default function Home() {
   const steps = [
     { n: "01", icon: <Upload size={26} />, title: "Upload your Excel", text: "Frame-size sheet — WO, description, height, width, thickness, project, flat, qty. Start from the downloadable example file." },
     { n: "02", icon: <MousePointer2 size={26} />, title: "Design by dragging", text: "Drag columns onto the sticker canvas, resize and restyle text, save your own templates. The default layout is locked." },
-    { n: "03", icon: <Printer size={26} />, title: "Generate & print", text: "One click renders every sticker (row × qty) and prints 100×40mm labels for your TSC printer. Batches save to your private history." },
+    { n: "03", icon: <Printer size={26} />, title: "Generate & print", text: "One click renders every sticker (row × qty) and prints 100×40mm labels for your TSC printer. Batches save to your history." },
   ];
 
   const features = [
     { icon: <Settings2 size={26} />, title: "Custom column mapping", text: "Headers renamed or reordered? Remap them in Settings — no code changes, no redeploy." },
-    { icon: <HistoryIcon size={26} />, title: "Private history", text: "Every batch saves under your account only. Reopen, re-render and reprint anytime from History." },
+    { icon: <HistoryIcon size={26} />, title: "Per-user history", text: "Every batch saves under your account. Reopen, re-render and reprint anytime — admins can review users' batches." },
     { icon: <Lock size={26} />, title: "Shared templates, safe defaults", text: "Everyone can use any template; only its creator can edit it. The built-in default can never be overwritten." },
     { icon: <Shield size={26} />, title: "Nothing unnecessary stored", text: "Raw Excel files and sticker images never leave your browser — only the rows + template snapshot behind each batch." },
   ];
@@ -49,7 +49,7 @@ export default function Home() {
           <a href="#features">Features</a>
           <a href="/example.xlsx" download>Example Excel</a>
           <button className="btn-secondary btn-small" onClick={() => router.push("/login")}>Login</button>
-          <button className="btn-primary btn-small" onClick={() => router.push("/login")}>Get Started <ArrowRight size={15} /></button>
+          <button className="btn-primary btn-small" onClick={() => router.push("/signup")}>Get Started <ArrowRight size={15} /></button>
         </div>
       </nav>
 
@@ -65,7 +65,7 @@ export default function Home() {
             and print 100×40mm labels on your TSC printer — in seconds, with no BarTender manual editing.
           </p>
           <div className="hero-ctas animate-in" style={{ display: "flex", gap: 10, flexWrap: "wrap", animationDelay: ".24s" }}>
-            <button className="btn-primary" onClick={() => router.push("/login")} style={{ fontSize: 15, padding: "13px 30px" }}>Start Generating <ArrowRight size={18} /></button>
+            <button className="btn-primary" onClick={() => router.push("/signup")} style={{ fontSize: 15, padding: "13px 30px" }}>Start Generating <ArrowRight size={18} /></button>
             <a className="btn-secondary" href="/example.xlsx" download style={{ textDecoration: "none" }}><FileDown size={17} /> Download example.xlsx</a>
           </div>
           {!isFirebaseConfigured && (
@@ -77,7 +77,7 @@ export default function Home() {
             <div className="stat-item"><strong>100 × 40 mm</strong><span>TSC label size</span></div>
             <div className="stat-item"><strong>Row × QTY</strong><span>Bulk generation</span></div>
             <div className="stat-item"><strong>Drag & drop</strong><span>Template editor</span></div>
-            <div className="stat-item"><strong>Private</strong><span>Per-user history</span></div>
+            <div className="stat-item"><strong>Per-user</strong><span>History + admin review</span></div>
           </div>
         </div>
 
@@ -140,7 +140,7 @@ export default function Home() {
       <section className="glass-bar animate-in" style={{ margin: "2.6rem 0 3rem", textAlign: "center", padding: "2.2rem 1.4rem" }}>
         <h2 className="section-title">Ready to print your first batch?</h2>
         <p className="section-sub" style={{ marginBottom: "1.3rem" }}>Download the example Excel, upload it, and watch it become stickers.</p>
-        <button className="btn-primary" onClick={() => router.push("/login")} style={{ fontSize: 15, padding: "13px 32px" }}>Get Started <ArrowRight size={18} /></button>
+        <button className="btn-primary" onClick={() => router.push("/signup")} style={{ fontSize: 15, padding: "13px 32px" }}>Get Started <ArrowRight size={18} /></button>
       </section>
 
       <footer style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, paddingBottom: "2rem" }}>

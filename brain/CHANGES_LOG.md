@@ -106,6 +106,16 @@ Owner: *"we are re-labling the brand name as Labelpro."* Display brand renamed V
 
 Owner provided palette (Navy #0B1F4B · Blue #0866E8 · Orange #FF8A00), updated `public/logo.png` (Labelpro wordmark), and instructed push to https://github.com/Rdhobe/Labelpro.git (DEC-017). Palette applied across `styles/globals.css` + page hexes (indigo remnants zero by grep): primary gradient Blue→Navy, gradient-text/progress Blue→Orange, navy backdrop orbs, brand-blue selection/focus. Logo now sits on white backing chip (`.brand-logo`) for navy-wordmark legibility on dark. This commit also carries the pending DEC-016 rebrand (Labelpro display name) changes. Remote origin switched to Labelpro.git; env files excluded (tree scan zero `.env*`).
 
+## 2026-12-14 — Dedicated signup page + name/company profile (DEC-018)
+
+Owner: *"i want to add it signup for new users"* — clarified to: dedicated `/signup` route, extra name/company fields, landing entry point.
+
+- **New page:** `vevij_stickers/pages/signup.js` — full name (required), company (optional), email, password + confirm (visibility toggles, autocomplete); validation + mapped Firebase errors; `submitting` ref prevents the auth listener from redirecting before profile writes; success → `/signup` → `/stickers`.
+- **Code:** `lib/firebase.js` exports `updateUserProfile` (`updateProfile` → Auth displayName); new `lib/profile.js` (`saveSignupProfile` → owner-only Firestore `users/{uid}` doc `{name, company, email, createdAt}`, non-fatal on failure); `pages/login.js` simplified to sign-in only with "Create account" → `/signup`; landing nav/hero/CTA "Get Started" → `/signup` (Login unchanged); `components/AppShell.js` user chip prefers `displayName`, email fallback.
+- **Rules:** `firestore.rules` — `users/{userId}` now owner-only read/create/update with shape guard (`name,company,email,createdAt`, `name is string`), delete denied (was blanket deny); `sticker_history` rule unchanged.
+- **Verification:** `npm run lint` clean; `npm run build` passes (`/signup` in route list); production smoke on port 3100 — `/ /login /signup /stickers /settings /history` all HTTP 200; server stopped after test. **Pending:** live signup + profile-doc save after Firebase env/rules deploy (P0-2); browser form QA.
+- **Docs updated:** DECISION (DEC-018), LOGIN_LOGIC (§3, §3b, §7), API (routes/auth/profile calls), DATABASE (§1c), SECURITY (auth/data/open items), FEATURES (F-04, F-18), TASKS (P0-2/P0-3), MEMORY, BRAIN.
+
 ## Template for future entries
 
 ```

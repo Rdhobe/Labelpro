@@ -1,6 +1,6 @@
 # SECURITY — Auth Gate, Local-Only Data, Input Handling
 
-**Status:** Target requirements (revised 2026-12-11, DEC-009). The Stickers attack/storage surface is deliberately tiny: **Firebase Auth + fully client-side processing**. No Firestore, no admin roles, no server storage of uploads.
+**Status:** Implemented model (revised DEC-009/013/018/019). Small surface: **Firebase Auth + client-side processing + simple Firestore** (`users` profiles/roles/access, flat `history`, shared `settings/templates`). Raw Excel/PNGs are never stored.
 
 ## 1. Assets and Threats
 
@@ -14,8 +14,8 @@
 
 ## 2. Authentication Requirements
 
-- Email/password login required for generator + settings pages (`onAuthStateChanged` guard; signed-out → `/login`).
-- Any signed-in account may generate/print — there are **no roles** (DEC-009) and no per-user server data, so the guard is an access gate.
+- Email/password login required for generator + settings pages (`onAuthStateChanged` guard; signed-out → `/login`). Signup is open self-registration at `/signup` (DEC-018) with full name, optional company, email + password (≥6 chars, confirm match); name → Auth `displayName`, company → owner-only `users/{uid}` profile doc.
+- Any signed-in account may generate/print — there are **no roles** (DEC-009) and no per-user server data that changes authorization, so the guard is an access gate.
 - Logout = `signOut` + route to `/login`. Never log passwords/tokens; passwords are owned by Firebase Auth, never stored by the app.
 
 ## 3. Data Protection (by absence + templates doc)
@@ -24,6 +24,7 @@
 - Templates: shared in Firestore doc `settings/templates` (DEC-013) — any signed-in user can read/use all templates; only a template's creator can edit/delete it, and the built-in default is immutable. **Enforcement note:** because all templates live in one aggregate doc, `firestore.rules` can only require sign-in + shape (`templates` list, allowed fields only, no delete of the doc); per-template owner/default checks are enforced in app code (`isEditableBy`, fork-on-save). A malicious signed-in client could bypass UI checks against the doc — accepted v1 limitation for a trusted factory user base; revisit (per-template docs) if that trust changes.
 - Deploy `firestore.rules` (project root) to the Firebase project; until deployed, app falls back to localStorage templates when Firestore is unavailable.
 - **Generation history (DEC-014):** batches live at `users/{uid}/sticker_history/{id}` with rules `request.auth.uid == userId` for all operations — one user cannot read/write another's history even by guessing doc ids (path-scoped, verified by rule shape; live two-user test pending deploy, TC-HIST). Only normalized rows + template snapshot are stored (no raw file, no PNGs).
+- **Profile (DEC-018):** full name + optional company at `users/{uid}`, rules owner-only with a field shape guard; used for display only, never for authorization. Signup is non-blocking if the rules are not deployed yet (profile skipped, account still created).
 
 ## 4. Input Handling
 
@@ -40,5 +41,5 @@
 ## 6. Open Items
 
 - [ ] Confirm Firebase project for Auth (shared vs new) at build time; note it in DECISION.
-- [ ] Decide self-register vs invite-only accounts with factory owners (app-level choice; Firebase Auth supports disabling sign-up).
+- [x] Decide self-register vs invite-only accounts — **open self-registration** chosen 2026-12-14 (DEC-018); invite-only remains a future option via Firebase console.
 - [ ] Revisit only if DEC-009 is ever superseded: then design storage rules/roles from scratch — do not resurrect reference ERP rules.

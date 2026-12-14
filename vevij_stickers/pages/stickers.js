@@ -79,10 +79,10 @@ export default function StickersPage() {
       const { stickers: out, failures } = await generateStickers(rows, template, (done, total) => setProgress({ done, total }));
       setStickers(out);
       if (out.length) {
-        // Save private history batch (rows + template snapshot) under this user only.
+        // Save this user's history batch (rows + template snapshot) to the flat `history` collection.
         try {
           const hid = await saveGenerationRecord(user, { rows, template, stickers: out, failures });
-          setSaveMsg(hid ? "Saved to your private history — reopen or re-print it anytime from History." : "Stickers ready. History saving is unavailable until Firebase is configured.");
+          setSaveMsg(hid ? "Saved to your history — reopen or re-print it anytime from History." : "Stickers ready. History saving is unavailable until Firebase is configured.");
         } catch (e) {
           console.error("History save failed:", e);
           setSaveMsg("Stickers are ready, but saving to your history failed (batch may be too large, or Firestore/rules are not deployed yet).");
@@ -111,7 +111,7 @@ export default function StickersPage() {
       <header className="animate-in" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 10 }}>
         <div>
           <h1 style={{ color: "#f8fafc", fontSize: "1.55rem", fontWeight: 800, letterSpacing: "-.01em" }}>Sticker <span className="gradient-text">Generator</span></h1>
-          <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 3 }}>Upload Excel, generate, print. Batches save to your private history.</p>
+          <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 3 }}>Upload Excel, generate, print. Batches save to your history.</p>
         </div>
         <a className="btn-secondary btn-small" href="/example.xlsx" download style={{ textDecoration: "none" }}><FileDown size={15} /> Example Excel</a>
       </header>

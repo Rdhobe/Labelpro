@@ -65,7 +65,7 @@ export default function HistoryPage() {
     <div style={{ maxWidth: 1180 }}>
       <header className="animate-in">
         <h1 style={{ color: "#f8fafc", fontSize: "1.55rem", fontWeight: 800 }}><HistoryIcon size={24} style={{ verticalAlign: "-4px" }} /> Your <span className="gradient-text">History</span></h1>
-        <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 3 }}>Only you can see these records. Batches re-render from saved rows + the template used at generation time.</p>
+        <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 3 }}>Only you and admins can see these records. Batches re-render from saved rows + the template used at generation time.</p>
       </header>
 
       <div style={{ marginTop: "1.4rem", display: "flex", flexDirection: "column", gap: 14 }}>
@@ -75,7 +75,7 @@ export default function HistoryPage() {
           <div className="card animate-in" style={{ textAlign: "center", padding: "3rem 1.5rem" }}>
             <HistoryIcon size={44} style={{ color: "#6FB1FF", marginBottom: 12 }} />
             <h2 style={{ marginBottom: 8 }}>No history yet</h2>
-            <p style={{ color: "#94a3b8", marginBottom: 18 }}>Generate stickers from an Excel upload and the batch will appear here — visible only to you.</p>
+            <p style={{ color: "#94a3b8", marginBottom: 18 }}>Generate stickers from an Excel upload and the batch will appear here — visible only to you and admins.</p>
             <button className="btn-primary" onClick={() => router.push("/stickers")}>Go to Generator</button>
           </div>
         )}
@@ -97,7 +97,7 @@ export default function HistoryPage() {
                     <span className="badge">{rec.rowCount ?? rec.rows?.length ?? 0} rows</span>
                     <span className="badge">{rec.stickerCount ?? 0} stickers</span>
                     {rec.failures > 0 && <span className="badge" style={{ background: "#fef2f2", color: "#b91c1c", borderColor: "#fecaca" }}>{rec.failures} failed</span>}
-                    <span className="badge">Private · only you</span>
+                    <span className="badge">Private · admins can view</span>
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>

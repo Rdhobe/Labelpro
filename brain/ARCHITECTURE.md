@@ -25,13 +25,15 @@ Client-only Next.js + Firebase **Auth + Firestore templates doc** (`settings/tem
 ```
 ┌──────────────────────── Browser (all logic) ────────────────────────┐
 │  pages/index.js       landing + auth redirect                       │
-│  pages/login.js       email/password login+register                 │
+│  pages/login.js       email/password sign-in (DEC-018)              │
+│  pages/signup.js      create account: name/company + email/password │
 │  pages/stickers.js*   generator: upload Excel → preview →           │
 │                       generate text stickers → print  (*DEC-005)    │
 │  pages/settings.js*   template settings UI (Excel mapping +         │
 │                       canvas lines + label/logo)  (*route TBD)      │
 │  pages/_app.js        globals.css + route-change loader             │
-│  lib/firebase.js      initializeApp (env), auth + helpers ONLY      │
+│  lib/firebase.js      initializeApp (env), auth + db exports        │
+│  lib/profile.js       signup name/company → users/{uid} (DEC-018) │
 │  lib/templates.js     default template + localStorage templates     │
 │  lib/excel.js         XLSX parse with template column mapping       │
 │  lib/sticker.js       text canvas render (positioned elements)      │

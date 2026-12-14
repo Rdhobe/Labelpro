@@ -1,20 +1,41 @@
 # DATABASE — Storage Model (Firestore settings/templates; uploads never stored)
 
-**Status: Implemented (code) 2026-12-11, DEC-013.** Uploads/stickers are still never stored (DEC-009); **templates** moved from browser localStorage to a shared Firestore doc.
+**Status: Implemented (code) 2026-12-11, DEC-013; simplified DEC-019 (2026-12-14).** Uploads/stickers are never stored. Data model is intentionally simple: **2 collections + templates**.
 
 ## 1. What is NOT stored
 
 - Raw Excel files — never uploaded/stored.
 - Generated sticker PNGs — re-rendered on demand from saved rows + template snapshot.
-- Users/requests/approvals — no request lifecycle, no approval (DEC-009). Reference `qr_requests`/`app_config` remain superseded.
+- No request/approval workflow (DEC-009).
 
-## 1b. Per-user generation history (DEC-014, 2026-12-13)
+## 2. Collections (simple)
 
-`users/{userId}/sticker_history/{historyId}` — one doc per generation batch, written by `lib/history.js` after a successful generate:
+### 2a. `users/{uid}` — profile + role + access
+One doc per account (created at signup / ensured on first login):
 
-`{userId, userEmail, createdAt(serverTimestamp), templateId, templateName, templateSnapshot(sanitized full template), rows(normalized), rowCount, stickerCount, intendedStickers, failures}`
+`{uid, name, company, email, role, active, createdAt}`
 
-Rules (`firestore.rules`): `allow read,create,update,delete if request.auth.uid == userId` on that subcollection — **other users cannot see/read it** (path-scoped by uid, not a filter). `/history` subscribes with `orderBy(createdAt desc)` scoped to the signed-in user's own subcollection, supports view-rows, re-generate+print from snapshot, and owner delete. Caveat: very large batches may exceed Firestore's 1MiB doc limit — save failure warns the user but stickers remain usable (no chunking in v1).
+- `role`: `"employee"` (default) or `"admin"`.
+- `active`: `true`/`false` (admin-managed access).
+- **First admin:** set manually in Firebase Console (change the user's doc `role` to `"admin"`). No in-app privilege escalation.
+- **Name** is also written to Firebase Auth `displayName`; app shell shows `displayName/name || email`.
+- Rules: user can read own doc; admin can read all. User can create own doc only as employee+active. User may update own name/company/email but **cannot change own role/active**. Admin may manage role/active/name/company/email. Delete denied.
+
+### 2b. `history/{historyId}` — generation history (flat)
+One doc per generation batch (`lib/history.js`), flat top-level (no nested trail):
+
+`{userId, userName, userEmail, createdAt(serverTimestamp), templateId, templateName, templateSnapshot(sanitized), rows(normalized), rowCount, stickerCount, intendedStickers, failures}`
+
+- **Employee:** can read/create/delete only their own history (and only while active).
+- **Admin:** can read any user's history and delete any record (for management).
+- `/history` shows the signed-in user's own batches. `/admin` lets an admin view a selected user's batches.
+- PNGs are not stored; batches re-render from `rows + templateSnapshot`.
+- Caveat: very large batches may exceed Firestore's 1MiB doc limit — save failure warns the user but stickers remain usable.
+
+### 2c. `settings/templates` — shared templates (DEC-013)
+Unchanged. Single doc `{templates, version, updatedAt}`. See section below / TEMPLATE_LOGIC.
+
+## 3. What IS stored: Firestore `settings/templates` (single doc)
 
 ## 2. What IS stored: Firestore `settings/templates` (single doc)
 
