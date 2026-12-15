@@ -237,7 +237,7 @@ export default function AdminPage() {
                   {shownRecords.map((rec) => {
                     const open = expanded === rec.id;
                     return (
-                      <div key={rec.id} className="card" style={{ background: "rgba(255,255,255,.03)" }}>
+                      <div key={rec.id} className="card" style={{ background: "rgba(255,255,255,.03)", zIndex: 1001 }}>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 10 }}>
                           <div>
                             <h3 style={{ fontSize: "1rem" }}>{fmtDate(rec.createdAt)}</h3>
@@ -252,7 +252,7 @@ export default function AdminPage() {
                           </button>
                         </div>
                         {open && (
-                          <div className="table-wrap" style={{ marginTop: 12 }}>
+                          <div className="table-wrap" style={{ marginTop: 12, zIndex: 1001 }}>
                             <table className="data-table">
                               <thead><tr>{FIELD_DEFS.map((d) => <th key={d.field}>{d.label}</th>)}</tr></thead>
                               <tbody>{(rec.rows || []).map((r, i) => <tr key={i}>{FIELD_DEFS.map((d) => <td key={d.field}>{String(r?.[d.field] ?? "")}</td>)}</tr>)}</tbody>

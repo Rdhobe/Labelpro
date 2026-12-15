@@ -27,8 +27,8 @@ function defaultProfile(user, { name = "", company = "" } = {}) {
   };
 }
 
-// Called once at signup (after updateProfile). Creates employee profile; merge keeps it idempotent.
-// Does not touch role/active on an existing doc.
+// Called once at signup (after updateProfile). Creates employee profile PENDING approval.
+// Merge keeps it idempotent; does not touch role/active on an existing doc.
 export async function saveSignupProfile(user, { name, company } = {}) {
   const ref = profileRef(user?.uid);
   if (!ref) return { saved: false, reason: "Firestore unavailable" };
@@ -39,7 +39,8 @@ export async function saveSignupProfile(user, { name, company } = {}) {
     email: user.email || "",
   };
   if (!snap.exists()) {
-    await setDoc(ref, { uid: user.uid, ...base, role: ROLE_EMPLOYEE, active: true, createdAt: serverTimestamp() });
+    // New signup: employee role, active: false (pending admin approval)
+    await setDoc(ref, { uid: user.uid, ...base, role: ROLE_EMPLOYEE, active: false, createdAt: serverTimestamp() });
   } else {
     await setDoc(ref, base, { merge: true });
   }

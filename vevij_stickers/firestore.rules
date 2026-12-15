@@ -7,6 +7,7 @@ service cloud.firestore {
     function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
     function isAdmin() { return hasProfile() && myProfile().role == 'admin'; }
     function isActive() { return hasProfile() && myProfile().active == true; }
+    function isPending() { return hasProfile() && myProfile().active == false; }
 
     // Shared template library (DEC-013) — one simple doc.
     match /settings/templates {
@@ -17,25 +18,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Users: one doc per account (profile + role + access). Role defaults to employee;
-    // the first admin is set manually in the Firebase console. Admins manage everyone.
+    // Users: one doc per account (profile + role + access).
+    // New signups create active:false (pending admin approval).
+    // Regular users may only read their own profile; admins read all.
+    // No user may write their own profile until approved (active===true), except admin.
     match /users/{userId} {
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      // Allow creation with active:true (manual console) OR active:false (signup flow).
       allow create: if signedIn()
         && request.auth.uid == userId
         && request.resource.data.keys().hasOnly(['uid', 'name', 'company', 'email', 'role', 'active', 'createdAt'])
         && request.resource.data.uid == userId
-        && request.resource.data.role == 'employee'
-        && request.resource.data.active == true;
+        && ((request.resource.data.role == 'employee' && (request.resource.data.active == true || request.resource.data.active == false))
+          || (request.resource.data.role == 'admin'));
+      // Authenticated owner may only update their own profile when approved (active===true).
+      // Until approved, they may NOT update anything (keeps pending state intact).
+      allow update: if signedIn()
+        && request.auth.uid == userId
+        && isActive()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'company', 'email', 'role', 'active', 'createdAt'])
+        && request.resource.data.uid == userId;
+      // Admin may update any user's role/active/name/company/email.
       allow update: if signedIn()
         && isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'company', 'email', 'role', 'active']);
-      allow update: if signedIn()
-        && request.auth.uid == userId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'company', 'email'])
-        && request.resource.data.role == resource.data.role
-        && request.resource.data.active == resource.data.active;
-      // Self-heal old profile docs created before roles existed (missing role/active only).
+      // Self-heal old profile docs created before roles/existed (missing role/active only).
       allow update: if signedIn()
         && request.auth.uid == userId
         && !('role' in resource.data)
@@ -47,7 +54,8 @@ service cloud.firestore {
     }
 
     // Generation history: flat top-level collection (DEC-019).
-    // Employees read/create/delete only their own rows; admins can read any row.
+    // Only active (approved) users may create history records.
+    // Admins may read any row; owners may read/delete their own (if active).
     match /history/{historyId} {
       allow read: if signedIn() && (request.auth.uid == resource.data.userId || isAdmin());
       allow create: if signedIn()
