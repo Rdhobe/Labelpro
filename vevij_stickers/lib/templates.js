@@ -28,6 +28,42 @@ export const SAMPLE_ROW = {
 let seq = 100;
 export const uid = (p = "el") => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
+// Custom sticker-size limits (mm). Default stays 100x40 for the TSC roll.
+export const LABEL_LIMITS = {
+  widthMm: { min: 20, max: 300, fallback: 100, label: "Sticker width" },
+  heightMm: { min: 10, max: 200, fallback: 40, label: "Sticker height" },
+  marginMm: { min: 0, max: 10, fallback: 2, label: "Sticker margin" },
+};
+
+// Safe label size for rendering while the user is mid-typing (raw values may be
+// "", 0, or out of range). Falls back to the default, then clamps to limits.
+export function getSafeLabel(label) {
+  const safe = (key) => {
+    const lim = LABEL_LIMITS[key];
+    const n = Number(label?.[key]);
+    if (!Number.isFinite(n)) return lim.fallback;
+    if (key !== "marginMm" && n <= 0) return lim.fallback;
+    return clamp(n, lim.min, lim.max);
+  };
+  return { widthMm: safe("widthMm"), heightMm: safe("heightMm"), marginMm: safe("marginMm") };
+}
+
+// Pull element boxes back inside a (possibly shrunken) label.
+export function clampElementsToLabel(elements, widthMm, heightMm) {
+  const W = Number(widthMm), H = Number(heightMm);
+  if (!(W > 0) || !(H > 0)) return elements;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  return (elements || []).map((e) => {
+    const w = r1(Math.min(Math.max(Number(e.w) || 0, 1), W));
+    const h = r1(Math.min(Math.max(Number(e.h) || 0, 1), H));
+    return {
+      ...e, w, h,
+      x: r1(Math.min(Math.max(Number(e.x) || 0, 0), Math.max(0, W - w))),
+      y: r1(Math.min(Math.max(Number(e.y) || 0, 0), Math.max(0, H - h))),
+    };
+  });
+}
+
 function el(field, format, x, y, w, h, fontSize, extra = {}) {
   return {
     id: uid(field || "text"),
@@ -99,9 +135,9 @@ export function sanitizeTemplate(t) {
   if (!t || typeof t !== "object") return null;
   const dflt = createDefaultTemplate();
   const label = {
-    widthMm: numOr(t.label?.widthMm, dflt.label.widthMm),
-    heightMm: numOr(t.label?.heightMm, dflt.label.heightMm),
-    marginMm: numOr(t.label?.marginMm, dflt.label.marginMm),
+    widthMm: clamp(numOr(t.label?.widthMm, dflt.label.widthMm), LABEL_LIMITS.widthMm.min, LABEL_LIMITS.widthMm.max),
+    heightMm: clamp(numOr(t.label?.heightMm, dflt.label.heightMm), LABEL_LIMITS.heightMm.min, LABEL_LIMITS.heightMm.max),
+    marginMm: clamp(numOr(t.label?.marginMm, dflt.label.marginMm), LABEL_LIMITS.marginMm.min, LABEL_LIMITS.marginMm.max),
   };
   const mapping = {};
   for (const def of FIELD_DEFS) {
@@ -142,7 +178,13 @@ function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 export function validateTemplate(t) {
   const errors = [];
   if (!t.name?.trim()) errors.push("Template name is required.");
-  if (!(t.label.widthMm > 0) || !(t.label.heightMm > 0)) errors.push("Sticker size must be positive.");
+  for (const key of ["widthMm", "heightMm", "marginMm"]) {
+    const lim = LABEL_LIMITS[key];
+    const n = Number(t.label?.[key]);
+    if (!Number.isFinite(n) || n < lim.min || n > lim.max) {
+      errors.push(`${lim.label} must be between ${lim.min} and ${lim.max} mm.`);
+    }
+  }
   for (const def of FIELD_DEFS) {
     const m = t.mapping[def.field];
     if (m?.required && !m.header?.trim()) errors.push(`Header for ${def.label} is required.`);

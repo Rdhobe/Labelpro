@@ -1,5 +1,7 @@
 // lib/sticker.js — text sticker rendering on canvas from positioned template elements + thermal print.
-// Spec: brain/CANVAS_LOGIC.md. Default 100x40mm at 203dpi = 800x320px (8px per mm).
+// Spec: brain/CANVAS_LOGIC.md. Size comes from template.label (customizable, default
+// 100x40mm) at 203dpi = 8px per mm, so print page and canvas always match the template.
+import { getSafeLabel } from "./templates";
 
 export function resolveFormat(format, row) {
   return String(format ?? "").replace(/\{(\w+)\}/g, (_, f) => {
@@ -14,8 +16,7 @@ function fontString(el, size) {
 
 // Renders one sticker for a row. Returns { canvas, dataURL }.
 export function renderSticker(row, template) {
-  const Wmm = Number(template.label.widthMm) || 100;
-  const Hmm = Number(template.label.heightMm) || 40;
+  const { widthMm: Wmm, heightMm: Hmm } = getSafeLabel(template?.label);
   const PX = 8;
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(Wmm * PX);
@@ -26,7 +27,7 @@ export function renderSticker(row, template) {
   ctx.fillStyle = "#000000";
   ctx.textBaseline = "middle";
 
-  const marginPx = (Number(template.label.marginMm) || 0) * PX;
+  const marginPx = getSafeLabel(template?.label).marginMm * PX;
 
   for (const el of template.elements || []) {
     if (el.visible === false || el.type === "logo") continue; // logo element: reserved, drawn when image supply lands
@@ -98,8 +99,7 @@ export function printStickers(stickers, template) {
   if (!stickers?.length) { alert("No stickers to print. Generate stickers first."); return; }
   const win = window.open("", "_blank");
   if (!win) { alert("Unable to open print window. Please allow popups and try again."); return; }
-  const W = Number(template.label.widthMm) || 100;
-  const H = Number(template.label.heightMm) || 40;
+  const { widthMm: W, heightMm: H } = getSafeLabel(template?.label);
   const containers = stickers.map((s, i) =>
     `<div class="label-container"><img class="label-img" src="${s.dataURL}" alt="Sticker ${i + 1}" /></div>`).join("");
   const html = `<!doctype html><html><head><title>Stickers Print - ${stickers.length} labels</title><style>

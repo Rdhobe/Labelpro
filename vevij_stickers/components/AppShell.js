@@ -10,7 +10,7 @@ const NAV = [
   { href: "/settings", label: "Templates", icon: Settings2 },
 ];
 
-export default function AppShell({ user, onLogout, children }) {
+export default function AppShell({ user, onLogout, children, compactRail = true }) {
   const router = useRouter();
   const [profileState, setProfileState] = useState(null);
 
@@ -50,7 +50,7 @@ export default function AppShell({ user, onLogout, children }) {
   }
 
   return (
-    <div className="shell">
+    <div className={`shell${compactRail ? " shell-rail" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -58,8 +58,8 @@ export default function AppShell({ user, onLogout, children }) {
         </div>
         <nav className="sidebar-nav" aria-label="Main">
           {nav.map(({ href, label: navLabel, icon: Icon }) => (
-            <Link key={href} href={href} className={`side-link${router.pathname === href ? " active" : ""}`}>
-              <Icon size={18} /> {navLabel}
+            <Link key={href} href={href} aria-label={navLabel} title={navLabel} className={`side-link${router.pathname === href ? " active" : ""}`}>
+              <Icon size={18} /> <span className="side-link-label">{navLabel}</span>
             </Link>
           ))}
         </nav>
@@ -71,8 +71,8 @@ export default function AppShell({ user, onLogout, children }) {
               {admin && <span className="badge" style={{ marginLeft: 6, fontSize: 10, padding: "1px 7px" }}>Admin</span>}
             </span>
           </div>
-          <button type="button" className="btn-secondary btn-small" onClick={onLogout} style={{ justifyContent: "center" }}>
-            <LogOut size={15} /> Logout
+          <button type="button" className="btn-secondary btn-small" onClick={onLogout} aria-label="Logout" title="Logout" style={{ justifyContent: "center" }}>
+            <LogOut size={15} /> <span className="rail-hide">Logout</span>
           </button>
         </div>
       </aside>
