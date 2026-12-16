@@ -168,6 +168,7 @@ export function printStickers(stickers, template) {
   </style>
   <style id="dynpage">
     @page { size: ${W}mm ${H}mm; margin: 0mm; }
+    @page { size: ${W}mm ${H}mm ${orientation}; margin: 0mm; }
     .label-container { width:${W}mm; height:${H}mm; }
     .label-img { width:${W}mm; height:${H}mm; }
   </style></head><body>
@@ -180,8 +181,8 @@ export function printStickers(stickers, template) {
     ${containers}
     <script>
       document.addEventListener('DOMContentLoaded', function() {
-        var NORMAL_CSS = "@page { size: ${W}mm ${H}mm; margin: 0mm; } .label-container { width: ${W}mm; height: ${H}mm; } .label-img { width: ${W}mm; height: ${H}mm; position: static; transform: none; }";
-        var ROTATED_CSS = "@page { size: ${H}mm ${W}mm; margin: 0mm; } .label-container { width: ${H}mm; height: ${W}mm; position: relative; } .label-img { width: ${W}mm; height: ${H}mm; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(90deg); }";
+        var NORMAL_CSS = "@page { size: ${W}mm ${H}mm; margin: 0mm; } @page { size: ${W}mm ${H}mm ${orientation}; margin: 0mm; } .label-container { width: ${W}mm; height: ${H}mm; } .label-img { width: ${W}mm; height: ${H}mm; position: static; transform: none; }";
+        var ROTATED_CSS = "@page { size: ${H}mm ${W}mm; margin: 0mm; } @page { size: ${H}mm ${W}mm ${W >= H ? "portrait" : "landscape"}; margin: 0mm; } .label-container { width: ${H}mm; height: ${W}mm; position: relative; } .label-img { width: ${W}mm; height: ${H}mm; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(90deg); }";
         var rotated = false;
         var rotateBtn = document.getElementById("rotateBtn");
         rotateBtn.addEventListener("click", function() {

@@ -4,8 +4,8 @@ import { onAuthStateChanged } from "firebase/auth";
 import { auth, logout } from "../lib/firebase";
 import {
   SAMPLE_ROW, createDefaultTemplate, sanitizeTemplate, validateTemplate,
-  ownedClone, isEditableBy, uid, LABEL_LIMITS, getSafeLabel, clampElementsToLabel,
-  getAllFieldDefs, makeCustomFieldKey,
+  ownedClone, isEditableBy, uid, LABEL_LIMITS, getSafeLabel,
+  getAllFieldDefs, makeCustomFieldKey, scaleElementsToLabel,
 } from "../lib/templates";
 import { fetchAndMigrateTemplates, subscribeTemplates, saveTemplates, getLocalActiveId, setLocalActiveId } from "../lib/templateStore";
 import { resolveFormat } from "../lib/sticker";
@@ -126,14 +126,15 @@ export default function SettingsPage() {
   const updateElement = (id, patch) => updateWorking((t) => { const e = t.elements.find((x) => x.id === id); if (e) Object.assign(e, patch); });
 
   // Sticker-size inputs: keep the raw typed value ("" allowed while typing); validation
-  // on Save enforces LABEL_LIMITS. When both dimensions are in range, pull elements
-  // back inside the new label so shrinking the sticker never orphans them off-canvas.
+  // on Save enforces LABEL_LIMITS. When both dimensions are in range, rescale elements
+  // proportionally to the new label (then clamp) so layouts survive shrinking/growing.
   const onLabelChange = (key, raw) => updateWorking((t) => {
+    const oldW = Number(t.label.widthMm), oldH = Number(t.label.heightMm);
     const v = raw === "" || raw == null ? "" : Number(raw);
     t.label[key] = Number.isFinite(v) ? v : "";
     const inRange = (k) => { const lim = LABEL_LIMITS[k]; const n = Number(t.label[k]); return Number.isFinite(n) && n >= lim.min && n <= lim.max; };
     if (inRange("widthMm") && inRange("heightMm")) {
-      t.elements = clampElementsToLabel(t.elements, t.label.widthMm, t.label.heightMm);
+      t.elements = scaleElementsToLabel(t.elements, oldW, oldH, t.label.widthMm, t.label.heightMm);
     }
   });
 
@@ -512,14 +513,12 @@ export default function SettingsPage() {
               ))}
               {working.elements.length === 0 && <p style={{ padding: 20, color: "#94a3b8" }}>No elements — drag a column here to add the first one.</p>}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }} title={`Width ${LABEL_LIMITS.widthMm.min}–${LABEL_LIMITS.widthMm.max} mm · Height ${LABEL_LIMITS.heightMm.min}–${LABEL_LIMITS.heightMm.max} mm · Margin ${LABEL_LIMITS.marginMm.min}–${LABEL_LIMITS.marginMm.max} mm. Default 100×40mm for the TSC roll — re-test on the printer after changes.`}>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }} title={`Width ${LABEL_LIMITS.widthMm.min}–${LABEL_LIMITS.widthMm.max} mm · Height ${LABEL_LIMITS.heightMm.min}–${LABEL_LIMITS.heightMm.max} mm. Default 100×40mm for the TSC roll — re-test on the printer after changes.`}>
               <span style={{ fontSize: 12, fontWeight: 600, color: "#e2e8f0" }}>Sticker size</span>
               <input aria-label="Sticker width (mm)" type="number" step="1" min={LABEL_LIMITS.widthMm.min} max={LABEL_LIMITS.widthMm.max} className="form-input" style={{ width: 64, height: 26, padding: "3px 8px", fontSize: 12.5 }} value={L.widthMm} onChange={(e) => onLabelChange("widthMm", e.target.value)} />
               <span style={{ color: "#94a3b8" }}>×</span>
               <input aria-label="Sticker height (mm)" type="number" step="1" min={LABEL_LIMITS.heightMm.min} max={LABEL_LIMITS.heightMm.max} className="form-input" style={{ width: 64, height: 26, padding: "3px 8px", fontSize: 12.5 }} value={L.heightMm} onChange={(e) => onLabelChange("heightMm", e.target.value)} />
-              <span style={{ color: "#94a3b8" }}>×</span>
-              <input aria-label="Sticker margin (mm)" type="number" step="0.5" min={LABEL_LIMITS.marginMm.min} max={LABEL_LIMITS.marginMm.max} className="form-input" style={{ width: 56, height: 26, padding: "3px 8px", fontSize: 12.5 }} value={L.marginMm} onChange={(e) => onLabelChange("marginMm", e.target.value)} />
-              <span style={{ fontSize: 11.5, color: "#94a3b8" }}>mm (W×H×Margin)</span>
+              <span style={{ fontSize: 11.5, color: "#94a3b8" }}>mm (W×H)</span>
               <span style={{ marginLeft: "auto", fontSize: 11.5, color: "#94a3b8", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "45%" }}>{safeL.widthMm}×{safeL.heightMm}mm · {selected ? `Selected: ${selected.format}` : "Nothing selected"}</span>
             </div>
           </div>

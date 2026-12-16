@@ -92,6 +92,25 @@ export function getAllFieldDefs(template) {
   return [...FIELD_DEFS, ...customs];
 }
 
+// Proportional rescale when the label size changes: element boxes move/scale
+// with the label (and fonts scale by the smaller axis ratio), then clamp inside.
+// Prevents the overlap pile-up that plain clamping causes when shrinking height.
+export function scaleElementsToLabel(elements, oldW, oldH, newW, newH) {
+  const oW = Number(oldW), oH = Number(oldH), nW = Number(newW), nH = Number(newH);
+  if (!(oW > 0) || !(oH > 0) || !(nW > 0) || !(nH > 0)) return clampElementsToLabel(elements, nW, nH);
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const fontScale = Math.min(nW / oW, nH / oH);
+  const scaled = (elements || []).map((e) => ({
+    ...e,
+    x: r1((Number(e.x) || 0) * nW / oW),
+    w: r1(Math.max(1, (Number(e.w) || 0) * nW / oW)),
+    y: r1((Number(e.y) || 0) * nH / oH),
+    h: r1(Math.max(1, (Number(e.h) || 0) * nH / oH)),
+    fontSize: clamp(Math.round((Number(e.fontSize) || 32) * fontScale), 8, 120),
+  }));
+  return clampElementsToLabel(scaled, nW, nH);
+}
+
 function el(field, format, x, y, w, h, fontSize, extra = {}) {
   return {
     id: uid(field || "text"),

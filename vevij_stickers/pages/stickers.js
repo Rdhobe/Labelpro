@@ -131,6 +131,11 @@ export default function StickersPage() {
           <span className="badge">{template.isDefault ? "Built-in default" : template.ownerId === user.uid ? "Your template" : `By ${template.ownerEmail || "shared"}`}</span>
         </div>
       </div>
+      {template.label.widthMm < template.label.heightMm && (
+        <div className="notice-warn" style={{ marginTop: 10 }}>
+          <span><strong>Warning:</strong> this template is portrait ({template.label.widthMm}×{template.label.heightMm}mm). On a landscape 100×40 roll it will print rotated — swap Width/Height in Template Settings, or set the printer paper to match this portrait size.</span>
+        </div>
+      )}
 
       <div className="card animate-in" style={{ marginTop: "1.2rem", animationDelay: ".14s" }}>
         <h2 style={{ marginBottom: ".75rem", display: "flex", gap: 8, alignItems: "center" }}><Upload size={22} style={{ color: "#6FB1FF" }} /> Upload Excel</h2>
