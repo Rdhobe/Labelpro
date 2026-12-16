@@ -121,28 +121,50 @@ export function printStickers(stickers, template) {
   const win = window.open("", "_blank");
   if (!win) { alert("Unable to open print window. Please allow popups and try again."); return; }
   const { widthMm: W, heightMm: H } = getSafeLabel(template?.label);
+  const orientation = W >= H ? "landscape" : "portrait";
   const containers = stickers.map((s, i) =>
     `<div class="label-container"><img class="label-img" src="${s.dataURL}" alt="Sticker ${i + 1}" /></div>`).join("");
   const html = `<!doctype html><html><head><title>Stickers Print - ${stickers.length} labels</title><style>
-    @page { size: ${W}mm ${H}mm; margin: 0mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     html,body { margin:0; padding:0; background:#fff; font-family: Arial, sans-serif; }
     body { display:flex; flex-direction:column; align-items:center; padding:4px 0; }
-    .label-container { width:${W}mm; height:${H}mm; margin:0 auto 2px auto; padding:0; overflow:hidden; background:#fff;
+    .label-container { margin:0 auto 2px auto; padding:0; overflow:hidden; background:#fff;
       page-break-after:always; break-after:page; display:flex; align-items:center; justify-content:center; }
     .label-container:last-child { margin-bottom:0; }
-    .label-img { display:block; width:${W}mm; height:${H}mm; object-fit:contain; }
-    .print-button { position:fixed; top:12px; right:12px; padding:10px 20px; background:#111827; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; z-index:1000; }
+    .label-img { display:block; object-fit:contain; }
+    .toolbar { position:fixed; top:12px; right:12px; display:flex; gap:8px; z-index:1000; }
+    .print-button { padding:10px 20px; background:#111827; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; }
+    .rotate-button { padding:10px 14px; background:#fff; color:#111827; border:1.5px solid #111827; border-radius:6px; cursor:pointer; font-size:14px; }
     .label-count { position:fixed; top:12px; left:12px; padding:8px 16px; background:rgba(0,0,0,.8); color:#fff; border-radius:6px; font-size:13px; z-index:1000; }
+    .print-hint { position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:1000; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; border-radius:8px; padding:6px 12px; font-size:12px; text-align:center; max-width:44vw; }
     @media print { html,body { margin:0!important; padding:0!important; width:100%; height:auto; }
-      .label-container { width:${W}mm; height:${H}mm; margin:0!important; padding:0!important; page-break-after:always; break-after:page; }
-      .label-img { width:${W}mm; height:${H}mm; } .no-print { display:none!important; } }
+      .label-container { margin:0!important; padding:0!important; page-break-after:always; break-after:page; }
+      .no-print { display:none!important; } }
+  </style>
+  <style id="dynpage">
+    @page { size: ${W}mm ${H}mm; margin: 0mm; }
+    .label-container { width:${W}mm; height:${H}mm; }
+    .label-img { width:${W}mm; height:${H}mm; }
   </style></head><body>
     <div class="label-count no-print">${stickers.length} stickers</div>
-    <button class="print-button no-print" onclick="window.print()">Print Now</button>
+    <div class="print-hint no-print">Printer settings: Paper <strong>${W}×${H}mm</strong> · Orientation <strong>${orientation}</strong> · Scale <strong>100%</strong> · Margins <strong>None</strong>. If text still prints sideways, set the TSC driver Orientation to ${orientation} — or click Rotate 90° here.${W < H ? " ⚠ Template size is portrait — on a landscape roll this prints rotated. Swap Width/Height in Settings if needed." : ""}</div>
+    <div class="toolbar no-print">
+      <button type="button" class="rotate-button" id="rotateBtn">Rotate 90°</button>
+      <button type="button" class="print-button" onclick="window.print()">Print Now</button>
+    </div>
     ${containers}
     <script>
       document.addEventListener('DOMContentLoaded', function() {
+        var NORMAL_CSS = "@page { size: ${W}mm ${H}mm; margin: 0mm; } .label-container { width: ${W}mm; height: ${H}mm; } .label-img { width: ${W}mm; height: ${H}mm; position: static; transform: none; }";
+        var ROTATED_CSS = "@page { size: ${H}mm ${W}mm; margin: 0mm; } .label-container { width: ${H}mm; height: ${W}mm; position: relative; } .label-img { width: ${W}mm; height: ${H}mm; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(90deg); }";
+        var rotated = false;
+        var rotateBtn = document.getElementById("rotateBtn");
+        rotateBtn.addEventListener("click", function() {
+          rotated = !rotated;
+          document.getElementById("dynpage").textContent = rotated ? ROTATED_CSS : NORMAL_CSS;
+          rotateBtn.textContent = rotated ? "Rotate: ON 90°" : "Rotate 90°";
+          setTimeout(function(){ window.print(); }, 200);
+        });
         var imgs = Array.from(document.images); var remaining = imgs.length;
         function trigger(){ requestAnimationFrame(function(){ requestAnimationFrame(function(){ setTimeout(function(){ window.focus(); window.print(); }, 500); }); }); }
         if (!remaining) { trigger(); return; }
