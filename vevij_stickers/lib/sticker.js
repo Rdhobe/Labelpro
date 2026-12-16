@@ -14,8 +14,17 @@ function fontString(el, size) {
   return `${el.italic ? "italic " : ""}${el.bold ? "bold " : ""}${size}px ${el.fontFamily || "Arial"}`;
 }
 
-// Renders one sticker for a row. Returns { canvas, dataURL }.
-export function renderSticker(row, template) {
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve(im);
+    im.onerror = reject;
+    im.src = src;
+  });
+}
+
+// Renders one sticker for a row. imageCache: Map<src, HTMLImageElement> preloaded by generateStickers.
+export function renderSticker(row, template, imageCache) {
   const { widthMm: Wmm, heightMm: Hmm } = getSafeLabel(template?.label);
   const PX = 8;
   const canvas = document.createElement("canvas");
@@ -56,6 +65,16 @@ export function renderSticker(row, template) {
       ctx.restore();
       continue;
     }
+    if (el.type === "image") {
+      const im = imageCache?.get(el.src);
+      if (im) {
+        const iw = im.naturalWidth || bw, ih = im.naturalHeight || bh;
+        const s = Math.min(bw / iw, bh / ih);
+        const dw = iw * s, dh = ih * s;
+        ctx.drawImage(im, bx + (bw - dw) / 2, by + (bh - dh) / 2, dw, dh);
+      }
+      continue;
+    }
     const text = resolveFormat(el.format, row);
     if (!text.trim()) continue;
     let size = Math.max(8, Number(el.fontSize) || 32);
@@ -91,12 +110,18 @@ export async function generateStickers(rows, template, onProgress) {
   const out = [];
   let done = 0;
   let failures = 0;
+  // Preload image elements once (data: URLs from file upload — no CORS taint).
+  const imageCache = new Map();
+  for (const src of [...new Set((template.elements || []).filter((e) => e.type === "image" && e.src).map((e) => e.src))]) {
+    try { imageCache.set(src, await loadImage(src)); }
+    catch (e) { failures++; console.error("Sticker image failed to load:", e); }
+  }
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
     const qty = parseInt(row.qty, 10) || 1;
     for (let j = 0; j < qty; j++) {
       try {
-        const { dataURL } = renderSticker(row, template);
+        const { dataURL } = renderSticker(row, template, imageCache);
         out.push({
           dataURL,
           filename: `${safeName(row.woNo)}_${safeName(row.description)}_${safeName(row.width)}x${safeName(row.height)}x${safeName(row.thickness)}.png`,

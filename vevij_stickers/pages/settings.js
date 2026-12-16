@@ -9,7 +9,7 @@ import {
 } from "../lib/templates";
 import { fetchAndMigrateTemplates, subscribeTemplates, saveTemplates, getLocalActiveId, setLocalActiveId } from "../lib/templateStore";
 import { resolveFormat } from "../lib/sticker";
-import { Copy, Eye, EyeOff, Plus, Save, Trash2, Upload, Lock, Info, RotateCcw, Download, Square, Minus, Circle } from "lucide-react";
+import { Copy, Eye, EyeOff, Plus, Save, Trash2, Upload, Lock, Info, RotateCcw, Download, Square, Minus, Circle, Image as ImageIcon } from "lucide-react";
 import AppShell from "../components/AppShell";
 
 // Small (i) icon: keeps long explanations in a tooltip instead of eating layout space.
@@ -20,6 +20,43 @@ function InfoTip({ label = "More info", alignRight = false, children }) {
       <span className="info-tip-panel" role="tooltip">{children}</span>
     </span>
   );
+}
+
+// Compress an uploaded photo/logo for thermal stickers: max 720px, grayscale JPEG.
+// Stored as a data: URL inside the template element (no Firebase Storage needed).
+// Throws Error("too big") if still larger than the template budget.
+async function fileToSmallDataURL(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = url;
+    });
+    const MAX = 720;
+    const scale = Math.min(1, MAX / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    const id = ctx.getImageData(0, 0, w, h);
+    const d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+      d[i] = g; d[i + 1] = g; d[i + 2] = g;
+    }
+    ctx.putImageData(id, 0, 0);
+    const dataUrl = c.toDataURL("image/jpeg", 0.78);
+    if (dataUrl.length > 150000) throw new Error("too big");
+    return { dataUrl, w, h };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 export default function SettingsPage() {
@@ -40,6 +77,8 @@ export default function SettingsPage() {
   const [newColError, setNewColError] = useState("");
   const stageRef = useRef(null);
   const importRef = useRef(null);
+  const imageInputRef = useRef(null);
+  const replaceImageForId = useRef(null);
 
   useEffect(() => {
     if (!auth) return;
@@ -286,6 +325,45 @@ export default function SettingsPage() {
     setSelectedId(el.id);
   };
 
+  const handleImageFile = async (ev) => {
+    const f = ev.target.files?.[0];
+    ev.target.value = "";
+    const replaceId = replaceImageForId.current;
+    replaceImageForId.current = null;
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { setErr("Please choose an image file (photo or logo)."); return; }
+    setErr("");
+    try {
+      const { dataUrl, w: iw, h: ih } = await fileToSmallDataURL(f);
+      if (replaceId) {
+        updateElement(replaceId, { src: dataUrl });
+        setSelectedId(replaceId);
+        return;
+      }
+      const aspect = ih / iw;
+      let wMm = Math.min(35, safeL.widthMm * 0.5);
+      let hMm = wMm * aspect;
+      if (hMm > safeL.heightMm * 0.9) { hMm = safeL.heightMm * 0.9; wMm = hMm / aspect; }
+      wMm = Math.round(wMm * 10) / 10;
+      hMm = Math.round(Math.max(1, hMm) * 10) / 10;
+      const el = {
+        id: uid("img"), type: "image", field: null, format: "", src: dataUrl,
+        x: Math.round(Math.max(0, (safeL.widthMm - wMm) / 2) * 10) / 10,
+        y: Math.round(Math.max(0, (safeL.heightMm - hMm) / 2) * 10) / 10,
+        w: wMm, h: hMm, fontFamily: "Arial", fontSize: 32, bold: true, italic: false,
+        align: "center", autoFit: true, visible: true,
+      };
+      updateWorking((t) => t.elements.push(el));
+      setSelectedId(el.id);
+      setSideTab("design");
+    } catch (err) {
+      console.error(err);
+      setErr(err?.message === "too big"
+        ? "That image is too large to store in the template (even after compression). Try a smaller or cropped image."
+        : "Could not read that image. Try a JPG/PNG photo instead.");
+    }
+  };
+
   const normCol = (s) => String(s || "").trim().toLowerCase().replace(/[._-]+/g, " ").replace(/\s+/g, " ");
   const addCustomColumn = () => {
     const label = newColName.trim();
@@ -368,6 +446,7 @@ export default function SettingsPage() {
         <button type="button" className="btn-secondary icon-btn" onClick={exportJSON} aria-label="Export JSON"><Download size={16} /><span className="tip">Export JSON</span></button>
         <button type="button" className="btn-secondary icon-btn" onClick={() => importRef.current?.click()} aria-label="Import JSON"><Upload size={16} /><span className="tip">Import JSON</span></button>
         <input ref={importRef} type="file" accept="application/json,.json" onChange={importJSON} style={{ display: "none" }} />
+        <input ref={imageInputRef} type="file" accept="image/*" onChange={handleImageFile} style={{ display: "none" }} />
         <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 8, color: "#94a3b8", fontSize: 11.5, flex: "none" }}>
           <span>Source: <strong style={{ color: "#e2e8f0" }}>{source === "firestore" ? "Firestore" : "this browser"}</strong></span>
           <InfoTip label="About templates" alignRight>
@@ -421,8 +500,13 @@ export default function SettingsPage() {
                   onPointerDown={(ev) => startMove(ev, el)}
                   title={el.format}
                 >
-                  {el.id === selectedId && <span className="el-tag">{el.type === "shape" ? `Shape · ${el.shape || "rect"}` : <>{el.field ? (allDefs.find((d) => d.field === el.field)?.label || el.field) : "Text"} · {el.fontSize}px</>}</span>}
-                  {el.type !== "shape" && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{resolveFormat(el.format, sampleRow)}</span>}
+                  {el.id === selectedId && <span className="el-tag">{el.type === "image" ? "Image" : el.type === "shape" ? `Shape · ${el.shape || "rect"}` : <>{el.field ? (allDefs.find((d) => d.field === el.field)?.label || el.field) : "Text"} · {el.fontSize}px</>}</span>}
+                  {el.type === "image" ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={el.src} alt="Sticker" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", pointerEvents: "none" }} />
+                    </>
+                  ) : el.type !== "shape" && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{resolveFormat(el.format, sampleRow)}</span>}
                   {el.id === selectedId && <span className="resize-handle" onPointerDown={(ev) => startResize(ev, el)} />}
                 </div>
               ))}
@@ -497,14 +581,15 @@ export default function SettingsPage() {
               <button type="button" className="btn-secondary btn-small" style={{ flex: 1 }} onClick={() => addShapeElement("line")}><Minus size={14} /> Line</button>
               <button type="button" className="btn-secondary btn-small" style={{ flex: 1 }} onClick={() => addShapeElement("circle")}><Circle size={14} /> Circle</button>
             </div>
-            <p style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 6 }}>Added at the center — drag to move, corner to resize, edit on the right.</p>
+            <button type="button" className="btn-secondary btn-small" style={{ width: "100%", marginTop: 6 }} onClick={() => { replaceImageForId.current = null; imageInputRef.current?.click(); }}><ImageIcon size={14} /> Add image (photo / logo)</button>
+            <p style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 6 }}>Shapes and images are added at the center — drag to move, corner to resize, edit on the right.</p>
           </div>
 
           <div className="card animate-in editor-panel">
             <h3>Selected Element</h3>
             {!selected ? <p style={{ color: "#94a3b8", fontSize: 12.5 }}>Click an element on the sticker to edit it here.</p> : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <p style={{ fontSize: 12, color: "#94a3b8" }}>{selected.type === "shape" ? `Shape: ${selected.shape || "rect"} — drag on canvas to move, corner to resize.` : <>Type: {selected.type}{selFieldLabel ? ` · Field: ${selFieldLabel}` : ""} · Use {"{field}"} placeholders, e.g. <code>{"{woNo}"}</code></>}</p>
+                <p style={{ fontSize: 12, color: "#94a3b8" }}>{selected.type === "image" ? "Image — drag on canvas to move, corner to resize." : selected.type === "shape" ? `Shape: ${selected.shape || "rect"} — drag on canvas to move, corner to resize.` : <>Type: {selected.type}{selFieldLabel ? ` · Field: ${selFieldLabel}` : ""} · Use {"{field}"} placeholders, e.g. <code>{"{woNo}"}</code></>}</p>
                 {selected.type === "shape" && (<>
                   <label className="form-label" style={{ marginBottom: 0 }}>Shape
                     <select className="form-input" value={selected.shape || "rect"} onChange={(e) => updateElement(selected.id, { shape: e.target.value })}>
@@ -520,7 +605,10 @@ export default function SettingsPage() {
                     )}
                   </>)}
                 </>)}
-                {selected.type !== "shape" && (<>
+                {selected.type === "image" && (
+                  <button type="button" className="btn-secondary btn-small" onClick={() => { replaceImageForId.current = selected.id; imageInputRef.current?.click(); }}><ImageIcon size={14} /> Replace image</button>
+                )}
+                {selected.type !== "shape" && selected.type !== "image" && (<>
                 <label className="form-label" style={{ marginBottom: 0 }}>Text / format<textarea className="form-input" rows={2} value={selected.format} onChange={(e) => updateElement(selected.id, { format: e.target.value })} /></label>
                 <label className="form-label" style={{ marginBottom: 0 }}>Font
                   <select className="form-input" value={selected.fontFamily} onChange={(e) => updateElement(selected.id, { fontFamily: e.target.value })}>
@@ -564,7 +652,7 @@ export default function SettingsPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {[...working.elements].reverse().map((el) => (
                 <div key={el.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: 6, background: el.id === selectedId ? "rgba(8,102,232,.22)" : "rgba(2,6,23,.4)", border: "1px solid rgba(148,163,184,.25)", color: "#e2e8f0" }}>
-                  <button type="button" onClick={() => setSelectedId(el.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{el.type === "shape" ? `Shape · ${el.shape || "rect"}` : resolveFormat(el.format, sampleRow) || el.format}</button>
+                  <button type="button" onClick={() => setSelectedId(el.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{el.type === "image" ? "Image" : el.type === "shape" ? `Shape · ${el.shape || "rect"}` : resolveFormat(el.format, sampleRow) || el.format}</button>
                   <button type="button" aria-label="Toggle visibility" onClick={() => updateElement(el.id, { visible: el.visible === false })} style={{ background: "none", border: "none", cursor: "pointer", color: "#6FB1FF" }}>{el.visible === false ? <EyeOff size={17} /> : <Eye size={17} />}</button>
                 </div>
               ))}

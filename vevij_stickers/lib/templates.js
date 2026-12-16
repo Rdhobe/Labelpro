@@ -196,9 +196,12 @@ export function sanitizeTemplate(t) {
   }
   const elements = Array.isArray(t.elements) ? t.elements.filter((e) => e && typeof e.format === "string").map((e, i) => ({
     id: e.id || uid("el"),
-    type: ["field", "text", "logo", "shape"].includes(e.type) ? e.type : "text",
+    type: ["field", "text", "logo", "shape", "image"].includes(e.type) ? e.type : "text",
     field: e.field || null,
     format: String(e.format),
+    // Image elements carry a compressed data: URL (file-uploaded in Settings; no
+    // Firebase Storage). Capped so templates/history docs stay well under Firestore limits.
+    src: typeof e.src === "string" && e.src.startsWith("data:image/") && e.src.length <= 220000 ? e.src : "",
     shape: ["rect", "line", "circle"].includes(e.shape) ? e.shape : "rect",
     fill: Boolean(e.fill),
     stroke: clamp(numOr(e.stroke, 3), 1, 16),
