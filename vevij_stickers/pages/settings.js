@@ -3,12 +3,13 @@ import { useRouter } from "next/router";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, logout } from "../lib/firebase";
 import {
-  FIELD_DEFS, SAMPLE_ROW, createDefaultTemplate, sanitizeTemplate, validateTemplate,
+  SAMPLE_ROW, createDefaultTemplate, sanitizeTemplate, validateTemplate,
   ownedClone, isEditableBy, uid, LABEL_LIMITS, getSafeLabel, clampElementsToLabel,
+  getAllFieldDefs, makeCustomFieldKey,
 } from "../lib/templates";
 import { fetchAndMigrateTemplates, subscribeTemplates, saveTemplates, getLocalActiveId, setLocalActiveId } from "../lib/templateStore";
 import { resolveFormat } from "../lib/sticker";
-import { Copy, Eye, EyeOff, Plus, Save, Trash2, Upload, Lock, Info, RotateCcw, Download } from "lucide-react";
+import { Copy, Eye, EyeOff, Plus, Save, Trash2, Upload, Lock, Info, RotateCcw, Download, Square, Minus, Circle } from "lucide-react";
 import AppShell from "../components/AppShell";
 
 // Small (i) icon: keeps long explanations in a tooltip instead of eating layout space.
@@ -34,6 +35,9 @@ export default function SettingsPage() {
   const [err, setErr] = useState("");
   const [stageW, setStageW] = useState(800);
   const [sideTab, setSideTab] = useState("design");
+  const [newColName, setNewColName] = useState("");
+  const [newColType, setNewColType] = useState("string");
+  const [newColError, setNewColError] = useState("");
   const stageRef = useRef(null);
   const importRef = useRef(null);
 
@@ -72,6 +76,12 @@ export default function SettingsPage() {
   const safeL = getSafeLabel(working?.label);
   const scale = stageW / (safeL.widthMm * 8);
   const canEditWorking = isEditableBy(working, user);
+  const allDefs = getAllFieldDefs(working);
+  const sampleRow = useMemo(() => {
+    const r = { ...SAMPLE_ROW };
+    for (const c of working?.customFields || []) r[c.field] = c.label;
+    return r;
+  }, [working]);
 
   const updateWorking = (fn) => setWorking((prev) => { const c = JSON.parse(JSON.stringify(prev)); fn(c); return c; });
   const updateElement = (id, patch) => updateWorking((t) => { const e = t.elements.find((x) => x.id === id); if (e) Object.assign(e, patch); });
@@ -262,6 +272,45 @@ export default function SettingsPage() {
     setSideTab("design");
   };
 
+  const addShapeElement = (shape) => {
+    const w = Math.min(shape === "line" ? 60 : 30, safeL.widthMm);
+    const h = shape === "line" ? Math.min(1.5, safeL.heightMm) : Math.min(14, safeL.heightMm);
+    const el = {
+      id: uid("shape"), type: "shape", shape, field: null, format: "", fill: false, stroke: 3,
+      x: Math.round(Math.max(0, (safeL.widthMm - w) / 2) * 10) / 10,
+      y: Math.round(Math.min(shape === "line" ? Math.max(0, (safeL.heightMm - h) / 2) : 3, Math.max(0, safeL.heightMm - h)) * 10) / 10,
+      w, h, fontFamily: "Arial", fontSize: 32, bold: true, italic: false,
+      align: "center", autoFit: true, visible: true,
+    };
+    updateWorking((t) => t.elements.push(el));
+    setSelectedId(el.id);
+  };
+
+  const normCol = (s) => String(s || "").trim().toLowerCase().replace(/[._-]+/g, " ").replace(/\s+/g, " ");
+  const addCustomColumn = () => {
+    const label = newColName.trim();
+    if (!label) { setNewColError("Enter the Excel column name first."); return; }
+    if (allDefs.some((d) => normCol(d.label) === normCol(label) || normCol(d.defaultHeader) === normCol(label))) {
+      setNewColError(`Column "${label}" already exists.`); return;
+    }
+    const field = makeCustomFieldKey(label, allDefs.map((d) => d.field));
+    updateWorking((t) => {
+      t.customFields = [...(t.customFields || []), { field, label }];
+      t.mapping[field] = { header: label, required: false, type: newColType };
+    });
+    setNewColName("");
+    setMsg(`Added column "${label}" — drag it onto the sticker like other columns, then Save the template.`);
+  };
+  const removeCustomColumn = (field) => {
+    updateWorking((t) => {
+      t.customFields = (t.customFields || []).filter((c) => c.field !== field);
+      delete t.mapping[field];
+      t.elements = t.elements.filter((e) => e.field !== field);
+    });
+    if (selected?.field === field) setSelectedId(null);
+    setMsg("Column removed. Save the template to keep this change.");
+  };
+
   const onDrop = (ev) => {
     ev.preventDefault();
     const field = ev.dataTransfer.getData("text/plain");
@@ -295,7 +344,7 @@ export default function SettingsPage() {
   if (!user) return null;
 
   const L = working.label;
-  const selFieldLabel = selected?.field ? FIELD_DEFS.find((d) => d.field === selected.field)?.label || selected.field : null;
+  const selFieldLabel = selected?.field ? allDefs.find((d) => d.field === selected.field)?.label || selected.field : null;
   const templateOptionLabel = (t) => t.isDefault ? `${t.name} (built-in default)` : t.ownerId === user.uid ? `${t.name} (yours)` : `${t.name} (${t.ownerEmail || "shared"} — use only)`;
 
   return (
@@ -363,12 +412,17 @@ export default function SettingsPage() {
                     justifyContent: el.align === "left" ? "flex-start" : el.align === "right" ? "flex-end" : "center",
                     fontFamily: el.fontFamily, fontWeight: el.bold ? 700 : 400, fontStyle: el.italic ? "italic" : "normal",
                     fontSize: Math.max(6, el.fontSize * scale), color: "#000", whiteSpace: "nowrap", zIndex: selectedId === el.id ? 10 : 1,
+                    ...(el.type === "shape" ? {
+                      background: el.shape === "line" || el.fill ? "#000" : "transparent",
+                      border: !el.fill && el.shape !== "line" ? `${Math.max(1.5, (el.stroke || 3) * scale)}px solid #000` : undefined,
+                      borderRadius: el.shape === "circle" ? "50%" : 0,
+                    } : {}),
                   }}
                   onPointerDown={(ev) => startMove(ev, el)}
                   title={el.format}
                 >
-                  {el.id === selectedId && <span className="el-tag">{el.field ? (FIELD_DEFS.find((d) => d.field === el.field)?.label || el.field) : "Text"} · {el.fontSize}px</span>}
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{resolveFormat(el.format, SAMPLE_ROW)}</span>
+                  {el.id === selectedId && <span className="el-tag">{el.type === "shape" ? `Shape · ${el.shape || "rect"}` : <>{el.field ? (allDefs.find((d) => d.field === el.field)?.label || el.field) : "Text"} · {el.fontSize}px</>}</span>}
+                  {el.type !== "shape" && <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{resolveFormat(el.format, sampleRow)}</span>}
                   {el.id === selectedId && <span className="resize-handle" onPointerDown={(ev) => startResize(ev, el)} />}
                 </div>
               ))}
@@ -400,9 +454,9 @@ export default function SettingsPage() {
             <h3>Columns — drag onto sticker</h3>
             <p style={{ fontSize: 11.5, color: "#94a3b8", marginBottom: 8 }}>Drag onto the sticker, or click Add. Drag elements to move; corner handle resizes.</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {FIELD_DEFS.map((d) => (
+              {allDefs.map((d) => (
                 <div key={d.field} className="chip" draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", d.field); e.dataTransfer.effectAllowed = "copy"; }}>
-                  <span><strong>{d.label}</strong> <span style={{ color: "#94a3b8" }}>· {working.mapping[d.field]?.header}</span><br /><span style={{ color: "#94a3b8", fontSize: 11.5 }}>“{String(SAMPLE_ROW[d.field] ?? "")}”</span></span>
+                  <span><strong>{d.label}</strong> <span style={{ color: "#94a3b8" }}>· {working.mapping[d.field]?.header}</span><br /><span style={{ color: "#94a3b8", fontSize: 11.5 }}>“{String(sampleRow[d.field] ?? "")}”</span></span>
                   <button type="button" className="btn-secondary btn-small" onPointerDown={(e) => e.stopPropagation()} onClick={() => addFieldElement(d.field)}>Add</button>
                 </div>
               ))}
@@ -412,7 +466,7 @@ export default function SettingsPage() {
           <div className="card animate-in editor-panel">
             <h3>Excel mapping</h3>
             <p style={{ fontSize: 11.5, color: "#94a3b8", marginBottom: 6 }}>Header expected in the Excel file per field (✓ = required). Matching ignores case/spaces/punctuation; HEIGHT alias accepted.</p>
-            {FIELD_DEFS.map((d) => (
+            {allDefs.map((d) => (
               <div key={d.field} className="map-row">
                 <span className="map-label" title={`${d.label} (${d.field})`}>{d.label}</span>
                 <input aria-label={`${d.label} header`} className="form-input" value={working.mapping[d.field]?.header ?? ""} onChange={(e) => updateWorking((t) => { t.mapping[d.field].header = e.target.value; })} />
@@ -420,17 +474,53 @@ export default function SettingsPage() {
                 <select aria-label={`${d.label} type`} className="map-type" value={working.mapping[d.field]?.type || d.type} onChange={(e) => updateWorking((t) => { t.mapping[d.field].type = e.target.value; })}>
                   <option value="string">text</option><option value="number">number</option>
                 </select>
+                {d.custom && <button type="button" className="map-del" title={`Remove column ${d.label}`} aria-label={`Remove column ${d.label}`} onClick={() => removeCustomColumn(d.field)}><Trash2 size={13} /></button>}
               </div>
             ))}
+            {newColError && <p style={{ color: "#fca5a5", fontSize: 11.5, marginTop: 6 }}>{newColError}</p>}
+            <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "center" }}>
+              <input aria-label="New Excel column name" className="form-input" style={{ flex: 1, minWidth: 0, height: 28, padding: "4px 8px", fontSize: 12.5 }} placeholder="New column e.g. COLOR" value={newColName} onChange={(e) => { setNewColName(e.target.value); setNewColError(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomColumn(); } }} />
+              <select aria-label="New column type" className="map-type" style={{ width: 72, height: 28 }} value={newColType} onChange={(e) => setNewColType(e.target.value)}>
+                <option value="string">text</option><option value="number">number</option>
+              </select>
+              <button type="button" className="btn-primary btn-small" onClick={addCustomColumn}><Plus size={14} /> Column</button>
+            </div>
+            <p style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 6 }}>Type a new Excel header name → Column. It appears above as a mapping row and a draggable chip — drag it onto the sticker, then Save the template.</p>
           </div>
           </>)}
 
-          {sideTab === "design" && (
+          {sideTab === "design" && (<>
+          <div className="card animate-in editor-panel">
+            <h3>Add shape</h3>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button type="button" className="btn-secondary btn-small" style={{ flex: 1 }} onClick={() => addShapeElement("rect")}><Square size={14} /> Rectangle</button>
+              <button type="button" className="btn-secondary btn-small" style={{ flex: 1 }} onClick={() => addShapeElement("line")}><Minus size={14} /> Line</button>
+              <button type="button" className="btn-secondary btn-small" style={{ flex: 1 }} onClick={() => addShapeElement("circle")}><Circle size={14} /> Circle</button>
+            </div>
+            <p style={{ fontSize: 11.5, color: "#94a3b8", marginTop: 6 }}>Added at the center — drag to move, corner to resize, edit on the right.</p>
+          </div>
+
           <div className="card animate-in editor-panel">
             <h3>Selected Element</h3>
             {!selected ? <p style={{ color: "#94a3b8", fontSize: 12.5 }}>Click an element on the sticker to edit it here.</p> : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <p style={{ fontSize: 12, color: "#94a3b8" }}>Type: {selected.type}{selFieldLabel ? ` · Field: ${selFieldLabel}` : ""} · Use {"{field}"} placeholders, e.g. <code>{"{woNo}"}</code></p>
+                <p style={{ fontSize: 12, color: "#94a3b8" }}>{selected.type === "shape" ? `Shape: ${selected.shape || "rect"} — drag on canvas to move, corner to resize.` : <>Type: {selected.type}{selFieldLabel ? ` · Field: ${selFieldLabel}` : ""} · Use {"{field}"} placeholders, e.g. <code>{"{woNo}"}</code></>}</p>
+                {selected.type === "shape" && (<>
+                  <label className="form-label" style={{ marginBottom: 0 }}>Shape
+                    <select className="form-input" value={selected.shape || "rect"} onChange={(e) => updateElement(selected.id, { shape: e.target.value })}>
+                      <option value="rect">Rectangle</option><option value="line">Line</option><option value="circle">Circle</option>
+                    </select>
+                  </label>
+                  {selected.shape !== "line" && (<>
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}><input type="checkbox" checked={Boolean(selected.fill)} onChange={(e) => updateElement(selected.id, { fill: e.target.checked })} /> Filled (solid black)</label>
+                    {!selected.fill && (
+                      <label className="form-label" style={{ marginBottom: 0 }}>Border width: {selected.stroke || 3}px
+                        <input type="range" min={1} max={16} value={selected.stroke || 3} onChange={(e) => updateElement(selected.id, { stroke: Number(e.target.value) })} style={{ width: "100%" }} />
+                      </label>
+                    )}
+                  </>)}
+                </>)}
+                {selected.type !== "shape" && (<>
                 <label className="form-label" style={{ marginBottom: 0 }}>Text / format<textarea className="form-input" rows={2} value={selected.format} onChange={(e) => updateElement(selected.id, { format: e.target.value })} /></label>
                 <label className="form-label" style={{ marginBottom: 0 }}>Font
                   <select className="form-input" value={selected.fontFamily} onChange={(e) => updateElement(selected.id, { fontFamily: e.target.value })}>
@@ -451,6 +541,7 @@ export default function SettingsPage() {
                     <button key={a} type="button" className={selected.align === a ? "btn-primary btn-small" : "btn-secondary btn-small"} onClick={() => updateElement(selected.id, { align: a })}>{a}</button>
                   ))}
                 </div>
+                </>)}
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8 }}>
                   {["x", "y", "w", "h"].map((k) => (
                     <label key={k} style={{ fontSize: 12, fontWeight: 600 }}>{k.toUpperCase()} (mm)<input type="number" step="0.5" min={k === "w" || k === "h" ? 1 : 0} className="form-input" style={{ padding: "6px 8px" }} value={selected[k]} onChange={(e) => updateElement(selected.id, { [k]: Number(e.target.value) || 0 })} /></label>
@@ -465,7 +556,7 @@ export default function SettingsPage() {
               </div>
             )}
           </div>
-          )}
+          </>)}
 
           {sideTab === "layers" && (
           <div className="card animate-in editor-panel">
@@ -473,7 +564,7 @@ export default function SettingsPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {[...working.elements].reverse().map((el) => (
                 <div key={el.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 6px", borderRadius: 6, background: el.id === selectedId ? "rgba(8,102,232,.22)" : "rgba(2,6,23,.4)", border: "1px solid rgba(148,163,184,.25)", color: "#e2e8f0" }}>
-                  <button type="button" onClick={() => setSelectedId(el.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{resolveFormat(el.format, SAMPLE_ROW) || el.format}</button>
+                  <button type="button" onClick={() => setSelectedId(el.id)} style={{ flex: 1, textAlign: "left", background: "none", border: "none", cursor: "pointer", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{el.type === "shape" ? `Shape · ${el.shape || "rect"}` : resolveFormat(el.format, sampleRow) || el.format}</button>
                   <button type="button" aria-label="Toggle visibility" onClick={() => updateElement(el.id, { visible: el.visible === false })} style={{ background: "none", border: "none", cursor: "pointer", color: "#6FB1FF" }}>{el.visible === false ? <EyeOff size={17} /> : <Eye size={17} />}</button>
                 </div>
               ))}

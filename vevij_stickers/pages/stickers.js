@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, logout } from "../lib/firebase";
-import { FIELD_DEFS } from "../lib/templates";
+import { getAllFieldDefs } from "../lib/templates";
 import { fetchAndMigrateTemplates, subscribeTemplates, getLocalActiveId, setLocalActiveId } from "../lib/templateStore";
 import { parseExcelFile } from "../lib/excel";
 import { generateStickers, printStickers } from "../lib/sticker";
@@ -156,8 +156,8 @@ export default function StickersPage() {
             <p style={{ marginTop: "1rem", color: "#e2e8f0" }}><strong>{rows.length}</strong> row(s) · <strong>{totalStickers}</strong> sticker(s) to generate</p>
             <div className="table-wrap" style={{ marginTop: ".75rem" }}>
               <table className="data-table">
-                <thead><tr>{FIELD_DEFS.map((d) => <th key={d.field}>{d.label}</th>)}</tr></thead>
-                <tbody>{rows.map((r, i) => <tr key={i}>{FIELD_DEFS.map((d) => <td key={d.field}>{String(r[d.field] ?? "")}</td>)}</tr>)}</tbody>
+                <thead><tr>{getAllFieldDefs(template).map((d) => <th key={d.field}>{d.label}</th>)}</tr></thead>
+                <tbody>{rows.map((r, i) => <tr key={i}>{getAllFieldDefs(template).map((d) => <td key={d.field}>{String(r[d.field] ?? "")}</td>)}</tr>)}</tbody>
               </table>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: "1rem", flexWrap: "wrap" }}>

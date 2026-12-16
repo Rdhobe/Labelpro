@@ -64,6 +64,34 @@ export function clampElementsToLabel(elements, widthMm, heightMm) {
   });
 }
 
+// Custom Excel columns: user-defined fields beyond the built-in FIELD_DEFS.
+// Stored as template.customFields [{field:"custom_color", label:"COLOR"}]; the
+// Excel header/required/type live in template.mapping[field] like built-ins.
+export function makeCustomFieldKey(label, existingFields = []) {
+  const seen = new Set(existingFields);
+  let base = "custom_" + String(label || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  if (base === "custom_") base = "custom_field";
+  let key = base, n = 2;
+  while (seen.has(key)) key = `${base}_${n++}`;
+  return key;
+}
+
+export function getAllFieldDefs(template) {
+  const customs = (template?.customFields || []).map((c) => {
+    const m = template?.mapping?.[c.field];
+    return {
+      field: c.field,
+      label: c.label || c.field,
+      defaultHeader: m?.header || c.label || c.field,
+      aliases: [],
+      required: Boolean(m?.required),
+      type: m?.type === "number" ? "number" : "string",
+      custom: true,
+    };
+  });
+  return [...FIELD_DEFS, ...customs];
+}
+
 function el(field, format, x, y, w, h, fontSize, extra = {}) {
   return {
     id: uid(field || "text"),
@@ -93,6 +121,7 @@ export function createDefaultTemplate() {
     mapping: Object.fromEntries(
       FIELD_DEFS.map((d) => [d.field, { header: d.defaultHeader, required: d.required, type: d.type }])
     ),
+    customFields: [],
     elements: [
       el("woNo", "WO.NO- {woNo}", 5, 1.5, 90, 7.5, 42),
       el("description", "{description}", 5, 9.5, 90, 7.5, 42),
@@ -148,11 +177,31 @@ export function sanitizeTemplate(t) {
       type: m.type === "number" || m.type === "string" ? m.type : def.type,
     };
   }
+  const customFields = [];
+  const seenFields = new Set(FIELD_DEFS.map((d) => d.field));
+  for (const c of Array.isArray(t.customFields) ? t.customFields : []) {
+    if (!c || typeof c !== "object") continue;
+    const label = String(c.label || c.header || "").trim();
+    if (!label) continue;
+    let field = String(c.field || "").trim();
+    if (!/^custom_[a-z0-9_]+$/.test(field) || seenFields.has(field)) field = makeCustomFieldKey(label, [...seenFields]);
+    seenFields.add(field);
+    customFields.push({ field, label });
+    const m = t.mapping?.[field] || {};
+    mapping[field] = {
+      header: String(m.header ?? label),
+      required: Boolean(m.required),
+      type: m.type === "number" ? "number" : "string",
+    };
+  }
   const elements = Array.isArray(t.elements) ? t.elements.filter((e) => e && typeof e.format === "string").map((e, i) => ({
     id: e.id || uid("el"),
-    type: ["field", "text", "logo"].includes(e.type) ? e.type : "text",
+    type: ["field", "text", "logo", "shape"].includes(e.type) ? e.type : "text",
     field: e.field || null,
     format: String(e.format),
+    shape: ["rect", "line", "circle"].includes(e.shape) ? e.shape : "rect",
+    fill: Boolean(e.fill),
+    stroke: clamp(numOr(e.stroke, 3), 1, 16),
     x: numOr(e.x, 5), y: numOr(e.y, 2 + i * 8), w: numOr(e.w, 90), h: numOr(e.h, 7),
     fontFamily: String(e.fontFamily || "Arial"),
     fontSize: clamp(numOr(e.fontSize, 32), 8, 120),
@@ -168,7 +217,7 @@ export function sanitizeTemplate(t) {
     isDefault: Boolean(t.isDefault),
     ownerId: t.isDefault ? null : (t.ownerId || null),
     ownerEmail: t.isDefault ? null : (t.ownerEmail || null),
-    label, mapping, elements,
+    label, mapping, customFields, elements,
   };
 }
 
@@ -185,9 +234,12 @@ export function validateTemplate(t) {
       errors.push(`${lim.label} must be between ${lim.min} and ${lim.max} mm.`);
     }
   }
-  for (const def of FIELD_DEFS) {
-    const m = t.mapping[def.field];
+  for (const def of getAllFieldDefs(t)) {
+    const m = t.mapping?.[def.field];
     if (m?.required && !m.header?.trim()) errors.push(`Header for ${def.label} is required.`);
+  }
+  for (const c of t.customFields || []) {
+    if (!String(c.label || "").trim()) errors.push("Every custom column needs a name.");
   }
   if (!t.elements?.length) errors.push("Add at least one canvas element.");
   return errors;

@@ -31,12 +31,33 @@ export function renderSticker(row, template) {
 
   for (const el of template.elements || []) {
     if (el.visible === false || el.type === "logo") continue; // logo element: reserved, drawn when image supply lands
-    const text = resolveFormat(el.format, row);
-    if (!text.trim()) continue;
     const bx = clamp(el.x * PX, 0, canvas.width);
     const by = clamp(el.y * PX, 0, canvas.height);
     const bw = Math.max(8, Math.min(el.w * PX, canvas.width - bx));
     const bh = Math.max(8, Math.min(el.h * PX, canvas.height - by));
+    if (el.type === "shape") {
+      ctx.save();
+      ctx.fillStyle = "#000000";
+      ctx.strokeStyle = "#000000";
+      if (el.shape === "line") {
+        ctx.fillRect(bx, by, bw, bh);
+      } else if (el.shape === "circle") {
+        ctx.beginPath();
+        ctx.ellipse(bx + bw / 2, by + bh / 2, Math.max(1, bw / 2), Math.max(1, bh / 2), 0, 0, Math.PI * 2);
+        if (el.fill) ctx.fill();
+        else { ctx.lineWidth = clamp(Number(el.stroke) || 3, 1, 16); ctx.stroke(); }
+      } else if (el.fill) {
+        ctx.fillRect(bx, by, bw, bh);
+      } else {
+        const lw = clamp(Number(el.stroke) || 3, 1, 16);
+        ctx.lineWidth = lw;
+        ctx.strokeRect(bx + lw / 2, by + lw / 2, Math.max(1, bw - lw), Math.max(1, bh - lw));
+      }
+      ctx.restore();
+      continue;
+    }
+    const text = resolveFormat(el.format, row);
+    if (!text.trim()) continue;
     let size = Math.max(8, Number(el.fontSize) || 32);
     ctx.font = fontString(el, size);
     if (el.autoFit !== false) {

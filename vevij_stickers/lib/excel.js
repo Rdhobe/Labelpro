@@ -1,7 +1,7 @@
 // lib/excel.js — Excel (.xlsx/.xls) parsing with template-driven column mapping.
 // Spec: brain/EXCEL_LOGIC.md. Mechanism adapted from reference vevij_qr upload.
 import * as XLSX from "xlsx";
-import { FIELD_DEFS } from "./templates";
+import { getAllFieldDefs } from "./templates";
 
 export function normalizeHeader(value) {
   return String(value ?? "")
@@ -36,9 +36,10 @@ export async function parseExcelFile(file, template) {
   const actualHeaders = Object.keys(jsonData[0]);
   const lookup = new Map(actualHeaders.map((h) => [normalizeHeader(h), h]));
 
+  const allDefs = getAllFieldDefs(template);
   const columnMap = {}; // field -> actual header key
   const missing = [];
-  for (const def of FIELD_DEFS) {
+  for (const def of allDefs) {
     const m = template.mapping[def.field];
     let found = null;
     for (const want of expectedHeaders(def, m)) {
@@ -54,7 +55,7 @@ export async function parseExcelFile(file, template) {
   const rows = jsonData.map((row, idx) => {
     const excelRow = idx + 2;
     const out = {};
-    for (const def of FIELD_DEFS) {
+    for (const def of allDefs) {
       const key = columnMap[def.field];
       const raw = key ? row[key] : "";
       const type = template.mapping[def.field]?.type || def.type;
