@@ -85,11 +85,19 @@ export function getAllFieldDefs(template) {
       defaultHeader: m?.header || c.label || c.field,
       aliases: [],
       required: Boolean(m?.required),
-      type: m?.type === "number" ? "number" : "string",
+      type: m?.type === "number" || m?.type === "both" ? m.type : "string",
       custom: true,
     };
   });
-  return [...FIELD_DEFS, ...customs];
+  const builtins = FIELD_DEFS.map((d) => {
+    const m = template?.mapping?.[d.field];
+    return {
+      ...d,
+      required: typeof m?.required === "boolean" ? m.required : d.required,
+      type: m?.type === "number" || m?.type === "string" || m?.type === "both" ? m.type : d.type,
+    };
+  });
+  return [...builtins, ...customs];
 }
 
 // Proportional rescale when the label size changes: element boxes move/scale
@@ -193,7 +201,7 @@ export function sanitizeTemplate(t) {
     mapping[def.field] = {
       header: String(m.header ?? def.defaultHeader),
       required: typeof m.required === "boolean" ? m.required : def.required,
-      type: m.type === "number" || m.type === "string" ? m.type : def.type,
+      type: m.type === "number" || m.type === "string" || m.type === "both" ? m.type : def.type,
     };
   }
   const customFields = [];
@@ -210,7 +218,7 @@ export function sanitizeTemplate(t) {
     mapping[field] = {
       header: String(m.header ?? label),
       required: Boolean(m.required),
-      type: m.type === "number" ? "number" : "string",
+      type: m.type === "number" || m.type === "both" ? m.type : "string",
     };
   }
   const elements = Array.isArray(t.elements) ? t.elements.filter((e) => e && typeof e.format === "string").map((e, i) => ({

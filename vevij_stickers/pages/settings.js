@@ -548,14 +548,14 @@ export default function SettingsPage() {
 
           <div className="card animate-in editor-panel">
             <h3>Excel mapping</h3>
-            <p style={{ fontSize: 11.5, color: "#94a3b8", marginBottom: 6 }}>Header expected in the Excel file per field (✓ = required). Matching ignores case/spaces/punctuation; HEIGHT alias accepted.</p>
+            <p style={{ fontSize: 11.5, color: "#94a3b8", marginBottom: 6 }}>Header expected in the Excel file per field (✓ = required). Type: text, number, or both (either text or numbers accepted). Matching ignores case/spaces/punctuation; HEIGHT alias accepted.</p>
             {allDefs.map((d) => (
               <div key={d.field} className="map-row">
                 <span className="map-label" title={`${d.label} (${d.field})`}>{d.label}</span>
                 <input aria-label={`${d.label} header`} className="form-input" value={working.mapping[d.field]?.header ?? ""} onChange={(e) => updateWorking((t) => { t.mapping[d.field].header = e.target.value; })} />
                 <label className="map-req" title="Required"><input type="checkbox" checked={Boolean(working.mapping[d.field]?.required)} onChange={(e) => updateWorking((t) => { t.mapping[d.field].required = e.target.checked; })} aria-label={`${d.label} required`} /></label>
                 <select aria-label={`${d.label} type`} className="map-type" value={working.mapping[d.field]?.type || d.type} onChange={(e) => updateWorking((t) => { t.mapping[d.field].type = e.target.value; })}>
-                  <option value="string">text</option><option value="number">number</option>
+                  <option value="string">text</option><option value="number">number</option><option value="both">both</option>
                 </select>
                 {d.custom && <button type="button" className="map-del" title={`Remove column ${d.label}`} aria-label={`Remove column ${d.label}`} onClick={() => removeCustomColumn(d.field)}><Trash2 size={13} /></button>}
               </div>
@@ -564,7 +564,7 @@ export default function SettingsPage() {
             <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "center" }}>
               <input aria-label="New Excel column name" className="form-input" style={{ flex: 1, minWidth: 0, height: 28, padding: "4px 8px", fontSize: 12.5 }} placeholder="New column e.g. COLOR" value={newColName} onChange={(e) => { setNewColName(e.target.value); setNewColError(""); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomColumn(); } }} />
               <select aria-label="New column type" className="map-type" style={{ width: 72, height: 28 }} value={newColType} onChange={(e) => setNewColType(e.target.value)}>
-                <option value="string">text</option><option value="number">number</option>
+                <option value="string">text</option><option value="number">number</option><option value="both">both</option>
               </select>
               <button type="button" className="btn-primary btn-small" onClick={addCustomColumn}><Plus size={14} /> Column</button>
             </div>
